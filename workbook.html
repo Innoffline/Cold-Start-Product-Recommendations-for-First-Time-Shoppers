@@ -3,7 +3,7 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>workbook</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>Notebook</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7810,7 +7810,7 @@ a.anchor-link {
 <li><a href="#4.-Evaluation">Evaluation</a></li>
 <li><a href="#5.-Discussion-of-related-work">Discussion of related work</a></li>
 </ol>
-<p>We use the first product view to predict the next distinct product in a visitor’s first observed session. In the retrospective evaluation window, symmetrized M2 achieved the highest observed HR@10 among the evaluated policies, at 35.42% versus 33.48% for directed M2.</p>
+<p>We use the first product view to predict the next distinct product in a visitor’s first observed session. Across 16,325 labeled sessions, symmetrized M2 led with <strong>35.42% HR@10</strong>. Directed M2 reached <strong>33.48%</strong>.</p>
 </div>
 </div>
 </div>
@@ -7862,7 +7862,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1.-Predictive-task">1. Predictive task<a class="anchor-link" href="#1.-Predictive-task">¶</a></h2><h3 id="1.1-Input,-output,-and-target">1.1 Input, output, and target<a class="anchor-link" href="#1.1-Input,-output,-and-target">¶</a></h3><p>We predict the next distinct product after the first product view in a visitor’s first observed session.</p>
+<h2 id="1.-Predictive-task">1. Predictive task<a class="anchor-link" href="#1.-Predictive-task">¶</a></h2><h3 id="1.1-Input,-output,-and-target">1.1 Input, output, and target<a class="anchor-link" href="#1.1-Input,-output,-and-target">¶</a></h3><p>We predict the next distinct product in a visitor’s first observed session.</p>
 <table>
 <thead>
 <tr>
@@ -7873,19 +7873,19 @@ a.anchor-link {
 <tbody>
 <tr>
 <td>Input</td>
-<td>The first viewed item $q$ and its category when available at the fit cutoff.</td>
+<td>The first viewed product $q$ and its recorded category, when available at the fit cutoff.</td>
 </tr>
 <tr>
 <td>Output</td>
-<td>A ranked list of 10 other items from the fit catalog.</td>
+<td>Ten ranked products from the fitted catalog, excluding $q$.</td>
 </tr>
 <tr>
 <td>Target</td>
-<td>The first subsequent view of an item $t\ne q$ in the same session and evaluation window.</td>
+<td>The first later view of a product $t\ne q$ in the same session and evaluation window.</td>
 </tr>
 </tbody>
 </table>
-<p>For <code>A, A, B, C</code>, the input is <code>A</code> and the target is <code>B</code>. A session without a distinct next view supplies no ranking label. It still counts toward coverage and the commerce funnel if it has an in-window view.</p>
+<p>For <code>A, A, B, C</code>, the query is <code>A</code> and the target is <code>B</code>. Sessions with a first view but no eligible target still count toward coverage and the commerce funnel.</p>
 </div>
 </div>
 </div>
@@ -7896,14 +7896,13 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="1.2-How-we-score-a-recommendation">1.2 How we score a recommendation<a class="anchor-link" href="#1.2-How-we-score-a-recommendation">¶</a></h3><p>We use HR@10 to measure whether the list includes the observed next item and MRR@10 to see how high it appears. These are top-$K$ ranking metrics for implicit feedback, where a product view is the observed interaction.</p>
-<p>For case $i$, let $r_i$ be the rank of the target and set $r_i=\infty$ when the target is absent. With $N$ labeled cases and $K=10$,</p>
+<h3 id="1.2-How-we-score-a-recommendation">1.2 How we score a recommendation<a class="anchor-link" href="#1.2-How-we-score-a-recommendation">¶</a></h3><p><strong>HR@10</strong> asks whether the next product makes the list. <strong>MRR@10</strong> gives more credit for an earlier hit. Let $r_i$ be the target’s rank in case $i$, or $\infty$ if it is absent. For $N$ labeled cases,</p>
 <p>$$
 \mathrm{HR@}K=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}[r_i\le K],
 \qquad
-\mathrm{MRR@}K=\frac{1}{N}\sum_{i=1}^{N}\frac{\mathbf{1}[r_i\le K]}{r_i}.
+\mathrm{MRR@}K=\frac{1}{N}\sum_{i=1}^{N}\frac{\mathbf{1}[r_i\le K]}{r_i},
+\quad K=10.
 $$</p>
-<p>For targets at ranks 1, 4, and outside the list, HR@10 is $2/3$ and MRR@10 is $(1+1/4)/3\approx 0.42$.</p>
 </div>
 </div>
 </div>
@@ -7914,8 +7913,8 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="1.3-Baselines-and-validity">1.3 Baselines and validity<a class="anchor-link" href="#1.3-Baselines-and-validity">¶</a></h3><p>Global popularity (B0) and category popularity (B1) show how much we can do with item frequency and category alone. We compare M4 with B1 to measure the value of item-specific history. For the second comparison, we keep the M2 setup fixed and change only how forward and reverse transition counts are combined.</p>
-<p>All policies were scored on the same cases and fit catalog, with out-of-catalog targets counted as misses. The current notebook uses earlier validation windows to select the transition window, the popularity lookback, and the FMC training configuration. The final 14 days were already inspected in an earlier project version, so we report results on this window as retrospective comparisons. The exact timing of individual model and analysis changes remains unverified.</p>
+<h3 id="1.3-Baselines-and-validity">1.3 Baselines and validity<a class="anchor-link" href="#1.3-Baselines-and-validity">¶</a></h3><p>Global popularity (B0) gives everyone the same list. Category popularity (B1) uses the first item’s category. We compare M4 with B1 to see what item-level browsing patterns add. We also compare directed and symmetrized M2 with the same history, window, catalog, and fallback.</p>
+<p>We fit and tune on earlier data and score every policy on the same later cases. Targets outside the fitted catalog count as misses. Section 4 explains the paired comparisons and how we use the September window.</p>
 </div>
 </div>
 </div>
@@ -7926,9 +7925,9 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="2.-Exploratory-analysis,-data-collection,-and-preprocessing">2. Exploratory analysis, data collection, and preprocessing<a class="anchor-link" href="#2.-Exploratory-analysis,-data-collection,-and-preprocessing">¶</a></h2><h3 id="2.1-Source-and-files">2.1 Source and files<a class="anchor-link" href="#2.1-Source-and-files">¶</a></h3><p>We use <a href="https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset">Retailrocket</a>, an anonymized clickstream from one retailer. <code>events.csv</code> contains timestamped views, add-to-cart events, and transactions. The two <code>item_properties_part*.csv</code> files give us dated item categories, and <code>category_tree.csv</code> supplies parent categories.</p>
-<h3 id="2.2-Sessions-and-fit-data">2.2 Sessions and fit data<a class="anchor-link" href="#2.2-Sessions-and-fit-data">¶</a></h3><p>We start a new session after more than 30 minutes of inactivity. All three event types help define sessions. We order events by timestamp and use file order for ties. Within each session, we collapse consecutive duplicate product views before taking the first two retained views. “First observed” refers to the first session for an anonymous ID in this log.</p>
-<p>We fit on view sessions whose last event occurred more than 30 minutes before the cutoff. This gives the inactivity gap time to close. We remove fit sessions with more than 50 distinct products because a single long session can contribute many co-view pairs. We also use the most recent category record strictly before each fit cutoff.</p>
+<h2 id="2.-Exploratory-analysis,-data-collection,-and-preprocessing">2. Exploratory analysis, data collection, and preprocessing<a class="anchor-link" href="#2.-Exploratory-analysis,-data-collection,-and-preprocessing">¶</a></h2><h3 id="2.1-Source-and-files">2.1 Source and files<a class="anchor-link" href="#2.1-Source-and-files">¶</a></h3><p><a href="https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset">Retailrocket</a> released anonymized clickstream data from one online retailer for recommender-system research. The log records product views, adds, and transactions from May 3 to September 18, 2015 (UTC), with a partial final day. We read events from <code>events.csv</code>, dated categories from the two <code>item_properties_part*.csv</code> files, and parent categories from <code>category_tree.csv</code>.</p>
+<h3 id="2.2-Sessions-and-fit-data">2.2 Sessions and fit data<a class="anchor-link" href="#2.2-Sessions-and-fit-data">¶</a></h3><p>We sort each visitor’s events by timestamp, using file order for ties. A gap of more than 30 minutes starts a new session. We measure inactivity across all three event types. Within a session, we collapse repeated consecutive product views before taking the first two retained views.</p>
+<p>For fitting, we use view sessions whose last event was more than 30 minutes before the cutoff. We drop fit sessions with more than 50 distinct products because a long session contributes many co-view pairs. We read category records in chunks and use each item’s latest category strictly before the cutoff.</p>
 </div>
 </div>
 </div>
@@ -7979,13 +7978,186 @@ $$</p>
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bf43eb8b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="2.3-Data-quality-and-event-distribution">2.3 Data quality and event distribution<a class="anchor-link" href="#2.3-Data-quality-and-event-distribution">¶</a></h3><p>We check missing values and duplicates in the four fields used to build sessions, then count each event type.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=317459da">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">event_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'timestamp'</span><span class="p">,</span> <span class="s1">'visitorid'</span><span class="p">,</span> <span class="s1">'event'</span><span class="p">,</span> <span class="s1">'itemid'</span><span class="p">]</span>
+
+<span class="c1"># 1. Missing value analysis</span>
+<span class="n">missing_summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Missing Count'</span><span class="p">:</span> <span class="n">events</span><span class="p">[</span><span class="n">event_cols</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                                <span class="s1">'Missing (%)'</span><span class="p">:</span> <span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="n">event_cols</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)})</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">missing_summary</span><span class="p">)</span>
+
+<span class="c1"># 2. Duplicate record analysis</span>
+<span class="n">duplicate_count</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="n">event_cols</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total events: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Duplicate records: </span><span class="si">{</span><span class="n">duplicate_count</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Duplicate percentage: </span><span class="si">{</span><span class="n">duplicate_count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+
+<span class="c1"># 3. Event type distribution</span>
+<span class="n">event_distribution</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Count'</span><span class="p">:</span> <span class="n">events</span><span class="p">[</span><span class="s1">'event'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(),</span>
+                                   <span class="s1">'Percentage (%)'</span><span class="p">:</span> <span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="s1">'event'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)})</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">event_distribution</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Missing Count</th>
+<th>Missing (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>timestamp</th>
+<td>0</td>
+<td>0.0000</td>
+</tr>
+<tr>
+<th>visitorid</th>
+<td>0</td>
+<td>0.0000</td>
+</tr>
+<tr>
+<th>event</th>
+<td>0</td>
+<td>0.0000</td>
+</tr>
+<tr>
+<th>itemid</th>
+<td>0</td>
+<td>0.0000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Total events: 2,756,101
+Duplicate records: 460
+Duplicate percentage: 0.02%
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Count</th>
+<th>Percentage (%)</th>
+</tr>
+<tr>
+<th>event</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>view</th>
+<td>2664312</td>
+<td>96.6700</td>
+</tr>
+<tr>
+<th>addtocart</th>
+<td>69332</td>
+<td>2.5200</td>
+</tr>
+<tr>
+<th>transaction</th>
+<td>22457</td>
+<td>0.8100</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=04f0b964">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The log has <strong>2,756,101 events</strong> and no missing values in <code>timestamp</code>, <code>visitorid</code>, <code>event</code>, or <code>itemid</code>. After the first occurrence of each combination, <strong>460 rows (0.02%)</strong> repeat those values. We retain the rows in the event log. The ranking sequences collapse consecutive views of the same item.</p>
+<p>Views account for <strong>96.67%</strong> of events, with <strong>2.52%</strong> adds and <strong>0.81%</strong> transactions. Views give us the most examples to learn from.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=rr-007">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="2.3-What-the-full-log-tells-us">2.3 What the full log tells us<a class="anchor-link" href="#2.3-What-the-full-log-tells-us">¶</a></h3><p>Most sessions with a view contain only one distinct product. The table and plots show how common this is, how often IDs reappear, and how unevenly viewing history is spread across products.</p>
+<h3 id="2.4-What-the-full-log-tells-us">2.4 What the full log tells us<a class="anchor-link" href="#2.4-What-the-full-log-tells-us">¶</a></h3><p>The table and plots show how often visitors return, how many items they view per session, and how unevenly views are spread across products.</p>
 </div>
 </div>
 </div>
@@ -7994,7 +8166,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">n_first</span> <span class="o">=</span> <span class="n">sessions</span><span class="o">.</span><span class="n">is_first</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                                            <span class="c1"># = number of visitors</span>
@@ -8123,7 +8295,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
@@ -8175,8 +8347,8 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>About <strong>85.1%</strong> of sessions with a view contain one distinct product, and only <strong>13.4%</strong> of all first sessions reach a second product. Those use different denominators. The first-view setup makes sense because <strong>87.1%</strong> of visitor IDs appear in just one session.</p>
-<p>Product history is sparse too: <strong>63.9%</strong> of viewed products appear in fewer than five sessions. That makes fallback choices relevant even with a large catalog. Some products also change category in the recorded snapshots (<strong>5.6%</strong> of items with category records), which is why we take a dated snapshot at each cutoff.</p>
+<p><strong>87.1%</strong> of visitor IDs appear in only one session, so a model that needs earlier visits would have limited reach in this log. Of the sessions with a view, <strong>85.1%</strong> contain one distinct product. Across all first sessions, <strong>13.4%</strong> reach a second product.</p>
+<p>Item history is sparse too. <strong>63.9%</strong> of viewed items appear in fewer than five sessions. <strong>5.6%</strong> of items with category records change category, which motivates taking a snapshot at each fit cutoff.</p>
 </div>
 </div>
 </div>
@@ -8187,9 +8359,8 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="2.4-Time-split-and-ranking-coverage">2.4 Time split and ranking coverage<a class="anchor-link" href="#2.4-Time-split-and-ranking-coverage">¶</a></h3><p>The main validation window runs from August 21 to September 4, 2015. The Test label in the tables refers to the retrospective evaluation window from September 4 to September 18, 2015. All dates are in UTC, with exclusive end dates. We use August 7 to August 21 as an earlier validation window for the transition-window comparison. We refit on eligible history before September 4 using the selected settings.</p>
-<p>A first session enters the cohort if it starts inside the window. Its first view must also occur inside the window to count toward coverage. A later target beyond the window leaves the case unlabeled. The fit can use earlier first and repeat sessions.</p>
-<p>In the test window, <strong>16,325 of 127,535</strong> first sessions with a view supplied a ranking label (<strong>12.80%</strong>). One in-window query had its next distinct view beyond the cutoff. Of the labeled targets, <strong>729</strong> fell outside the fit catalog. We keep their misses in the main metric, giving a catalog ceiling of <strong>95.53%</strong>.</p>
+<h3 id="2.5-Time-split-and-ranking-coverage">2.5 Time split and ranking coverage<a class="anchor-link" href="#2.5-Time-split-and-ranking-coverage">¶</a></h3><p>The table lists the three windows in UTC with exclusive end dates. We refit on eligible history before September 4 and score September 4–17. Each first session is assigned by its start time. Both the query and target must also occur inside that window for the case to enter ranking evaluation.</p>
+<p>In September, <strong>16,325 of 127,535</strong> first sessions with a view supplied a ranking label (<strong>12.80%</strong>). One in-window query had its target outside the window. Of the labeled targets, <strong>729</strong> were outside the fitted catalog. They count as misses, which caps HR@10 at <strong>95.53%</strong>.</p>
 </div>
 </div>
 </div>
@@ -8198,7 +8369,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nd">@dataclass</span>
@@ -8508,8 +8679,7 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="2.5-What-happens-after-the-first-view">2.5 What happens after the first view<a class="anchor-link" href="#2.5-What-happens-after-the-first-view">¶</a></h3><p>The ordered SQL funnel finds a later add-to-cart in <strong>2,059</strong> of the <strong>127,535</strong> first sessions with an in-window view (<strong>1.61%</strong>). It then finds a later transaction in <strong>477</strong> of those sessions (<strong>23.17%</strong> of the add stage).</p>
-<p>Each stage counts sessions within the retrospective evaluation window. The events can refer to different products. These are historical behavior rates. Measuring the effect of a recommendation change would require randomized exposure.</p>
+<h3 id="2.6-What-happens-after-the-first-view">2.6 What happens after the first view<a class="anchor-link" href="#2.6-What-happens-after-the-first-view">¶</a></h3><p>Of <strong>127,535</strong> first sessions with a view, <strong>2,059 (1.61%)</strong> had a later add-to-cart. Of those, <strong>477 (23.17%)</strong> had a later transaction. The SQL funnel counts ordered events within a session. The events can refer to different products.</p>
 </div>
 </div>
 </div>
@@ -8518,7 +8688,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">test_events</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">events</span><span class="o">.</span><span class="n">sid</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">test_info</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">events</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">END</span><span class="p">),</span>
@@ -8624,7 +8794,7 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="3.-Modeling">3. Modeling<a class="anchor-link" href="#3.-Modeling">¶</a></h2><h3 id="3.1-What-each-policy-ranks">3.1 What each policy ranks<a class="anchor-link" href="#3.1-What-each-policy-ranks">¶</a></h3><p>Every policy ranks fit-catalog items for the first viewed product. The output excludes the query and any duplicates. We build up to 20 slots for the top-$K$ plot and use the first 10 for the main metrics.</p>
+<h2 id="3.-Modeling">3. Modeling<a class="anchor-link" href="#3.-Modeling">¶</a></h2><h3 id="3.1-What-each-policy-ranks">3.1 What each policy ranks<a class="anchor-link" href="#3.1-What-each-policy-ranks">¶</a></h3><p>The counting methods rank products by statistics computed from fitting data. Each list excludes the query and duplicates. We use the first 10 entries for the main metrics and up to 20 for the top-$K$ plot.</p>
 <table>
 <thead>
 <tr>
@@ -8635,32 +8805,32 @@ $$</p>
 <tbody>
 <tr>
 <td>B0</td>
-<td>Count the fit sessions that viewed an item and rank globally.</td>
+<td>Rank items by the number of fitting sessions that viewed them.</td>
 </tr>
 <tr>
 <td>B1</td>
-<td>Rank by the same counts within the query’s leaf category, then fill from B0.</td>
+<td>Rank within the query’s recorded category, then fill from B0.</td>
 </tr>
 <tr>
 <td>M1</td>
-<td>Use item Jaccard, the intersection of two items’ session sets divided by their union.</td>
+<td>Use item Jaccard, the intersection of two items’ viewing-session sets divided by their union.</td>
 </tr>
 <tr>
 <td>M2</td>
-<td>Count directed transitions from the query to each candidate. An occurrence $d$ retained views later gets weight $1/d$ if $d\le W$.</td>
+<td>Count directed within-session transitions. An item $d$ retained views later gets weight $1/d$ if $d\le W$.</td>
 </tr>
 <tr>
 <td>Symmetrized M2</td>
-<td>Use $D+D^\mathsf{T}$ in place of the directed score matrix $D$. Keep the window, weights, tie handling, catalog, and fallback fixed.</td>
+<td>Use $D+D^\mathsf{T}$ for directed scores $D$. Keep the window, weights, tie handling, catalog, and fallback fixed.</td>
 </tr>
 <tr>
 <td>M4</td>
-<td>Take directed M2 candidates first, then Jaccard neighbors, then B1 and B0 as needed.</td>
+<td>Fill from directed M2, then Jaccard, category popularity, and global popularity.</td>
 </tr>
 </tbody>
 </table>
-<p>We use viewing sessions as the sets for Jaccard, following the binary similarity definition in the <em>Recommender Systems</em> slides (PDF p. 28). At $W=1$, normalizing a nonempty row of $D$ gives a first-order Markov estimate over the observed next items, as described in the <em>Temporal and Sequence Data</em> slides (PDF pp. 50–54). Larger windows also count items viewed a few steps later.</p>
-<p>We keep both the session-by-item incidence matrix and the transition matrix sparse. This lets Jaccard and M2 store scores only for pairs with observed evidence. Popularity still supplies a list when the first item has too few neighbors.</p>
+<p>At $W=1$, normalizing a nonempty row of $D$ gives a first-order Markov estimate for the next distinct item. Larger windows include views farther apart.</p>
+<p><code>jaccard_matrix()</code> uses the sparse product <code>X.T @ X</code> to count co-viewing sessions. <code>transition_pairs()</code> counts pairs at each allowed distance within a session. Both methods need observed item pairs. <code>complete()</code> fills gaps with popularity scores. M4 inserts Jaccard before that fallback, which can move a useful popularity candidate out of the list.</p>
 </div>
 </div>
 </div>
@@ -8669,7 +8839,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">popularity_lists</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="n">recent_days</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
@@ -8719,7 +8889,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># M1 · Item Jaccard</span>
@@ -8771,7 +8941,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">backoff</span><span class="p">(</span><span class="o">*</span><span class="n">candidate_lists</span><span class="p">):</span>
@@ -8789,8 +8959,8 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="3.2-Recent-popularity-and-parent-categories">3.2 Recent popularity and parent categories<a class="anchor-link" href="#3.2-Recent-popularity-and-parent-categories">¶</a></h3><p>B2 counts views by session in the last 14 or 28 days, using session end times and breaking ties with lifetime counts. It uses these recent counts for both the category list and its global fallback. We choose the lookback on validation.</p>
-<p>The parent-category variant changes M4 only for query items with fewer than five fit sessions. It tries the parent category after the leaf category runs out of candidates and before using the global list. This follows the <em>Content and Structure</em> lecture’s idea that item features can help when interaction data is thin (PDF p. 7).</p>
+<h3 id="3.2-Recent-popularity-and-parent-categories">3.2 Recent popularity and parent categories<a class="anchor-link" href="#3.2-Recent-popularity-and-parent-categories">¶</a></h3><p>B2 counts viewing sessions that ended in the last 14 or 28 days before fitting. It uses those counts for both category and global popularity, with lifetime counts breaking ties. Validation selects the lookback.</p>
+<p>When the query has fewer than five fitting sessions, the parent-category variant of M4 can broaden the candidate pool. It tries the parent of the recorded category after the category list and before global popularity.</p>
 </div>
 </div>
 </div>
@@ -8801,10 +8971,11 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="3.3-Factorized-Markov-chain-(M3)">3.3 Factorized Markov chain (M3)<a class="anchor-link" href="#3.3-Factorized-Markov-chain-(M3)">¶</a></h3><p>M3 learns how compatible the query and target products are. We keep the transition component of the course’s FPMC model (PDF pp. 55–58). A first-view case gives us no visitor history for estimating a user embedding. With query and target item embeddings $p_q,e_j$, category embeddings $a_{c(q)},b_{c(j)}$, and target bias $\beta_j$, the model scores</p>
+<h3 id="3.3-Factorized-Markov-chain-(M3)">3.3 Factorized Markov chain (M3)<a class="anchor-link" href="#3.3-Factorized-Markov-chain-(M3)">¶</a></h3><p>M3 learns a score for moving from query $q$ to candidate $j$. We use the transition term of a factorized personalized Markov chain (FPMC). The first-view setup gives us no history for estimating a visitor embedding. The score combines query and candidate item embeddings, their category embeddings, and a candidate bias.</p>
 <p>$$s(q,j)=\langle p_q+a_{c(q)},\,e_j+b_{c(j)}\rangle+\beta_j.$$</p>
-<p>During training, we hide the query item ID in 10% of pairs. This lets the model learn a category-based score for queries with no fitted item embedding. We remove the two category embeddings for the ablation and keep the selected configuration, item initialization, and random draws fixed.</p>
-<p>For the loss comparison, BPR and sampled softmax get the same 16 uniformly sampled negatives per positive, with the query and target excluded. BPR compares the positive with each negative. Softmax scores the positive against the pool jointly. The separate in-batch softmax run uses other targets in the batch, masks the query and duplicate positives, and subtracts $\log Q(j)$ from each logit. We estimate $Q$ from training destination frequencies, following <a href="https://doi.org/10.1145/3298689.3346996">Yi et al. (2019)</a>. FMC can score items without a directly observed transition. It requires training and a catalog-wide score calculation, which we run in batches.</p>
+<p><code>train_fmc()</code> learns from adjacent distinct views using SparseAdam. It minimizes a ranking loss plus an $L_2$ penalty. We hide the query ID in 10% of training pairs so the model can learn to score queries from category alone. For the category ablation, we remove both category embeddings and keep the training settings, item initialization, and random draws fixed.</p>
+<p>BPR and sampled softmax use the same 16 uniform negatives per positive, excluding the query and target. BPR makes pairwise comparisons. Softmax scores the positive against the pool jointly. The in-batch variant uses other targets in the batch, masks the query and duplicate positives, and corrects logits with $-\log Q(j)$ from training destination frequencies.</p>
+<p>FMC can score items even when a transition was never observed. It costs more to fit, and <code>fmc_candidates()</code> scores the catalog in batches to manage memory.</p>
 </div>
 </div>
 </div>
@@ -8813,7 +8984,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">FMC</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
@@ -8924,8 +9095,10 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4.-Evaluation">4. Evaluation<a class="anchor-link" href="#4.-Evaluation">¶</a></h2><h3 id="4.1-Metrics-and-uncertainty">4.1 Metrics and uncertainty<a class="anchor-link" href="#4.1-Metrics-and-uncertainty">¶</a></h3><p>We score every policy on the same <strong>16,325</strong> labeled first sessions. Each case has one observed target, so Recall@10 equals HR@10 and Precision@10 is HR@10 divided by 10. MRR@10 adds information about position. The coverage table in Section 2 shows how much of first-visit traffic these ranking metrics describe.</p>
-<p>For each main comparison, we take the difference in hit indicators for each visitor and resample those paired differences 1,000 times. The paired bootstrap intervals quantify sampling variability for the reported comparisons within this retrospective cohort. The subgroup and daily comparisons are descriptive.</p>
+<h2 id="4.-Evaluation">4. Evaluation<a class="anchor-link" href="#4.-Evaluation">¶</a></h2><h3 id="4.1-Evaluation-protocol-and-uncertainty">4.1 Evaluation protocol and uncertainty<a class="anchor-link" href="#4.1-Evaluation-protocol-and-uncertainty">¶</a></h3><p>We tune on earlier windows and refit on history available before September 4. We also used September 4–17, 2015 in an earlier evaluation, so the added comparisons on that window are retrospective.</p>
+<p><code>fit_data()</code> builds cutoff-specific training data. <code>cohort()</code> selects the cases, and <code>target_rank()</code> finds the next item’s rank for each policy. All policies use the same <strong>16,325</strong> labeled first sessions.</p>
+<p>Views are implicit feedback, so HR@10 and MRR@10 measure the quality of a short ranked list. With one target, Recall@10 equals HR@10 and Precision@10 is HR@10 divided by 10. RMSE would require ratings.</p>
+<p>We resample the paired hit differences 1,000 times to get percentile intervals for the two main comparisons. These intervals describe uncertainty within the evaluation cohort. The support slices and daily plots are descriptive.</p>
 </div>
 </div>
 </div>
@@ -8934,7 +9107,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">target_rank</span><span class="p">(</span><span class="n">recs</span><span class="p">,</span> <span class="n">cases</span><span class="p">):</span>
@@ -8975,9 +9148,8 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="4.2-What-validation-selected">4.2 What validation selected<a class="anchor-link" href="#4.2-What-validation-selected">¶</a></h3><p>We selected <strong>$W=3$</strong>, a <strong>14-day</strong> popularity lookback, and <strong>5 epochs of in-batch softmax</strong> for FMC. The <em>Classification</em> lecture uses validation for model and hyperparameter selection (PDF pp. 9–10). We use the mean HR@10 across two validation windows for $W$ and the main validation window for the other settings.</p>
-<p>On the main window, $W=2$ and $W=3$ reached <strong>33.12%</strong> and <strong>33.13%</strong>. On the earlier window they reached <strong>33.57%</strong> and <strong>33.71%</strong>. These are small differences. The 14-day popularity lookback reached <strong>19.47%</strong> versus <strong>19.14%</strong> for 28 days.</p>
-<p>With the same uniform negative pool, BPR peaked at <strong>16.40%</strong> and softmax at <strong>15.88%</strong>, both at epoch 1. In-batch softmax reached <strong>29.24%</strong> at epoch 5. The batch run also changes the number and distribution of negatives and applies a sampling correction, so we can only attribute the advantage to that configuration as a whole.</p>
+<h3 id="4.2-What-validation-selected">4.2 What validation selected<a class="anchor-link" href="#4.2-What-validation-selected">¶</a></h3><p>We chose <strong>$W=3$</strong> for directed M2 by averaging HR@10 across two rolling validation windows. Symmetrized M2 uses the same $W$. On the main window, $W=2$ and $W=3$ were nearly tied (<strong>33.12%</strong> and <strong>33.13%</strong>). On the earlier window they reached <strong>33.57%</strong> and <strong>33.71%</strong>.</p>
+<p>The main validation window selected a <strong>14-day</strong> popularity lookback (<strong>19.47%</strong> vs. <strong>19.14%</strong> for 28 days). With matched uniform negatives, BPR and softmax peaked at <strong>16.40%</strong> and <strong>15.88%</strong>, both at epoch 1. The in-batch configuration reached <strong>29.24%</strong> at epoch 5 and was selected for FMC. It also changed the number and distribution of negatives and used a sampling correction, so this comparison measures the whole configuration.</p>
 </div>
 </div>
 </div>
@@ -8986,7 +9158,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">windows</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
@@ -9044,13 +9216,13 @@ $$</p>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <style type="text/css">
 </style>
-<table id="T_42fa2">
+<table id="T_c0163">
 <thead>
 <tr>
 <th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_42fa2_level0_col0">Earlier validation</th>
-<th class="col_heading level0 col1" id="T_42fa2_level0_col1">Main validation</th>
-<th class="col_heading level0 col2" id="T_42fa2_level0_col2">Mean</th>
+<th class="col_heading level0 col0" id="T_c0163_level0_col0">Earlier validation</th>
+<th class="col_heading level0 col1" id="T_c0163_level0_col1">Main validation</th>
+<th class="col_heading level0 col2" id="T_c0163_level0_col2">Mean</th>
 </tr>
 <tr>
 <th class="index_name level0">Max view steps (W)</th>
@@ -9061,34 +9233,34 @@ $$</p>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_42fa2_level0_row0">1</th>
-<td class="data row0 col0" id="T_42fa2_row0_col0">32.43%</td>
-<td class="data row0 col1" id="T_42fa2_row0_col1">32.20%</td>
-<td class="data row0 col2" id="T_42fa2_row0_col2">32.31%</td>
+<th class="row_heading level0 row0" id="T_c0163_level0_row0">1</th>
+<td class="data row0 col0" id="T_c0163_row0_col0">32.43%</td>
+<td class="data row0 col1" id="T_c0163_row0_col1">32.20%</td>
+<td class="data row0 col2" id="T_c0163_row0_col2">32.31%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_42fa2_level0_row1">2</th>
-<td class="data row1 col0" id="T_42fa2_row1_col0">33.57%</td>
-<td class="data row1 col1" id="T_42fa2_row1_col1">33.12%</td>
-<td class="data row1 col2" id="T_42fa2_row1_col2">33.34%</td>
+<th class="row_heading level0 row1" id="T_c0163_level0_row1">2</th>
+<td class="data row1 col0" id="T_c0163_row1_col0">33.57%</td>
+<td class="data row1 col1" id="T_c0163_row1_col1">33.12%</td>
+<td class="data row1 col2" id="T_c0163_row1_col2">33.34%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row2" id="T_42fa2_level0_row2">3</th>
-<td class="data row2 col0" id="T_42fa2_row2_col0">33.71%</td>
-<td class="data row2 col1" id="T_42fa2_row2_col1">33.13%</td>
-<td class="data row2 col2" id="T_42fa2_row2_col2">33.42%</td>
+<th class="row_heading level0 row2" id="T_c0163_level0_row2">3</th>
+<td class="data row2 col0" id="T_c0163_row2_col0">33.71%</td>
+<td class="data row2 col1" id="T_c0163_row2_col1">33.13%</td>
+<td class="data row2 col2" id="T_c0163_row2_col2">33.42%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row3" id="T_42fa2_level0_row3">5</th>
-<td class="data row3 col0" id="T_42fa2_row3_col0">33.69%</td>
-<td class="data row3 col1" id="T_42fa2_row3_col1">33.04%</td>
-<td class="data row3 col2" id="T_42fa2_row3_col2">33.37%</td>
+<th class="row_heading level0 row3" id="T_c0163_level0_row3">5</th>
+<td class="data row3 col0" id="T_c0163_row3_col0">33.69%</td>
+<td class="data row3 col1" id="T_c0163_row3_col1">33.04%</td>
+<td class="data row3 col2" id="T_c0163_row3_col2">33.37%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row4" id="T_42fa2_level0_row4">10</th>
-<td class="data row4 col0" id="T_42fa2_row4_col0">33.69%</td>
-<td class="data row4 col1" id="T_42fa2_row4_col1">32.92%</td>
-<td class="data row4 col2" id="T_42fa2_row4_col2">33.30%</td>
+<th class="row_heading level0 row4" id="T_c0163_level0_row4">10</th>
+<td class="data row4 col0" id="T_c0163_row4_col0">33.69%</td>
+<td class="data row4 col1" id="T_c0163_row4_col1">32.92%</td>
+<td class="data row4 col2" id="T_c0163_row4_col2">33.30%</td>
 </tr>
 </tbody>
 </table>
@@ -9099,11 +9271,11 @@ $$</p>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <style type="text/css">
 </style>
-<table id="T_b416a">
+<table id="T_d6540">
 <thead>
 <tr>
 <th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_b416a_level0_col0">Validation HR@10</th>
+<th class="col_heading level0 col0" id="T_d6540_level0_col0">Validation HR@10</th>
 </tr>
 <tr>
 <th class="index_name level0">Recent lookback days</th>
@@ -9112,12 +9284,12 @@ $$</p>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_b416a_level0_row0">14</th>
-<td class="data row0 col0" id="T_b416a_row0_col0">19.47%</td>
+<th class="row_heading level0 row0" id="T_d6540_level0_row0">14</th>
+<td class="data row0 col0" id="T_d6540_row0_col0">19.47%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_b416a_level0_row1">28</th>
-<td class="data row1 col0" id="T_b416a_row1_col0">19.14%</td>
+<th class="row_heading level0 row1" id="T_d6540_level0_row1">28</th>
+<td class="data row1 col0" id="T_d6540_row1_col0">19.14%</td>
 </tr>
 </tbody>
 </table>
@@ -9128,13 +9300,13 @@ $$</p>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <style type="text/css">
 </style>
-<table id="T_52b11">
+<table id="T_20cf1">
 <thead>
 <tr>
 <th class="index_name level0">Configuration</th>
-<th class="col_heading level0 col0" id="T_52b11_level0_col0">bpr_matched</th>
-<th class="col_heading level0 col1" id="T_52b11_level0_col1">softmax_in_batch</th>
-<th class="col_heading level0 col2" id="T_52b11_level0_col2">softmax_matched</th>
+<th class="col_heading level0 col0" id="T_20cf1_level0_col0">bpr_matched</th>
+<th class="col_heading level0 col1" id="T_20cf1_level0_col1">softmax_in_batch</th>
+<th class="col_heading level0 col2" id="T_20cf1_level0_col2">softmax_matched</th>
 </tr>
 <tr>
 <th class="index_name level0">Epoch</th>
@@ -9145,34 +9317,34 @@ $$</p>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_52b11_level0_row0">1</th>
-<td class="data row0 col0" id="T_52b11_row0_col0">16.40%</td>
-<td class="data row0 col1" id="T_52b11_row0_col1">23.35%</td>
-<td class="data row0 col2" id="T_52b11_row0_col2">15.88%</td>
+<th class="row_heading level0 row0" id="T_20cf1_level0_row0">1</th>
+<td class="data row0 col0" id="T_20cf1_row0_col0">16.40%</td>
+<td class="data row0 col1" id="T_20cf1_row0_col1">23.35%</td>
+<td class="data row0 col2" id="T_20cf1_row0_col2">15.88%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_52b11_level0_row1">2</th>
-<td class="data row1 col0" id="T_52b11_row1_col0">16.05%</td>
-<td class="data row1 col1" id="T_52b11_row1_col1">26.89%</td>
-<td class="data row1 col2" id="T_52b11_row1_col2">15.21%</td>
+<th class="row_heading level0 row1" id="T_20cf1_level0_row1">2</th>
+<td class="data row1 col0" id="T_20cf1_row1_col0">16.05%</td>
+<td class="data row1 col1" id="T_20cf1_row1_col1">26.89%</td>
+<td class="data row1 col2" id="T_20cf1_row1_col2">15.21%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row2" id="T_52b11_level0_row2">3</th>
-<td class="data row2 col0" id="T_52b11_row2_col0">15.89%</td>
-<td class="data row2 col1" id="T_52b11_row2_col1">28.38%</td>
-<td class="data row2 col2" id="T_52b11_row2_col2">14.80%</td>
+<th class="row_heading level0 row2" id="T_20cf1_level0_row2">3</th>
+<td class="data row2 col0" id="T_20cf1_row2_col0">15.89%</td>
+<td class="data row2 col1" id="T_20cf1_row2_col1">28.38%</td>
+<td class="data row2 col2" id="T_20cf1_row2_col2">14.80%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row3" id="T_52b11_level0_row3">4</th>
-<td class="data row3 col0" id="T_52b11_row3_col0">15.43%</td>
-<td class="data row3 col1" id="T_52b11_row3_col1">29.07%</td>
-<td class="data row3 col2" id="T_52b11_row3_col2">14.21%</td>
+<th class="row_heading level0 row3" id="T_20cf1_level0_row3">4</th>
+<td class="data row3 col0" id="T_20cf1_row3_col0">15.43%</td>
+<td class="data row3 col1" id="T_20cf1_row3_col1">29.07%</td>
+<td class="data row3 col2" id="T_20cf1_row3_col2">14.21%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row4" id="T_52b11_level0_row4">5</th>
-<td class="data row4 col0" id="T_52b11_row4_col0">15.43%</td>
-<td class="data row4 col1" id="T_52b11_row4_col1">29.24%</td>
-<td class="data row4 col2" id="T_52b11_row4_col2">15.01%</td>
+<th class="row_heading level0 row4" id="T_20cf1_level0_row4">5</th>
+<td class="data row4 col0" id="T_20cf1_row4_col0">15.43%</td>
+<td class="data row4 col1" id="T_20cf1_row4_col1">29.24%</td>
+<td class="data row4 col2" id="T_20cf1_row4_col2">15.01%</td>
 </tr>
 </tbody>
 </table>
@@ -9194,8 +9366,8 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="4.3-Results-on-the-retrospective-evaluation-window">4.3 Results on the retrospective evaluation window<a class="anchor-link" href="#4.3-Results-on-the-retrospective-evaluation-window">¶</a></h3><p>In the retrospective window, symmetrized M2 had the highest observed HR@10 (35.42%) and an MRR@10 of 0.1821. Its HR@10 was 1.94 percentage points higher than directed M2’s (paired bootstrap 95% interval [1.57, 2.33] percentage points).</p>
-<p>M4 reached <strong>33.98%</strong> against <strong>18.39%</strong> for category popularity, a difference of <strong>15.60 percentage points</strong> (paired 95% CI <strong>[14.92, 16.26]</strong>). The fit-and-rank column times each policy’s model-specific work and ranking on this run. The common data preparation is outside that timer.</p>
+<h3 id="4.3-Ranking-results">4.3 Ranking results<a class="anchor-link" href="#4.3-Ranking-results">¶</a></h3><p>Symmetrized M2 led at <strong>35.42% HR@10</strong> and <strong>0.1821 MRR@10</strong>. It beat directed M2 by <strong>1.94 percentage points</strong> (paired 95% CI <strong>[1.57, 2.33]</strong>).</p>
+<p>M4 reached <strong>33.98%</strong> HR@10, compared with <strong>18.39%</strong> for category popularity and <strong>0.43%</strong> for global popularity. Its gain over category popularity was <strong>15.60 pp</strong> (paired 95% CI <strong>[14.92, 16.26]</strong>). The runtime column covers policy-specific fitting and ranking. Common data preparation is outside the timer.</p>
 </div>
 </div>
 </div>
@@ -9204,7 +9376,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">q</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="s1">'query'</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
@@ -9259,8 +9431,9 @@ $$</p>
 
 <span class="n">started</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 <span class="n">parent_lists</span> <span class="o">=</span> <span class="n">parent_category_lists</span><span class="p">(</span><span class="n">fit_test</span><span class="p">)</span>
-<span class="n">record_scores</span><span class="p">(</span><span class="s1">'M4 Back-off + parent category'</span><span class="p">,</span> <span class="n">combined</span><span class="p">,</span> <span class="n">started</span><span class="p">,</span> <span class="n">parent_lists</span><span class="o">=</span><span class="n">parent_lists</span><span class="p">,</span>
-              <span class="n">preparation</span><span class="o">=</span><span class="n">jaccard_seconds</span> <span class="o">+</span> <span class="n">direct_seconds</span> <span class="o">+</span> <span class="n">backoff_seconds</span><span class="p">)</span>
+<span class="n">parent_recs</span> <span class="o">=</span> <span class="n">record_scores</span><span class="p">(</span><span class="s1">'M4 Back-off + parent category'</span><span class="p">,</span> <span class="n">combined</span><span class="p">,</span> <span class="n">started</span><span class="p">,</span>
+                            <span class="n">parent_lists</span><span class="o">=</span><span class="n">parent_lists</span><span class="p">,</span>
+                            <span class="n">preparation</span><span class="o">=</span><span class="n">jaccard_seconds</span> <span class="o">+</span> <span class="n">direct_seconds</span> <span class="o">+</span> <span class="n">backoff_seconds</span><span class="p">)</span>
 
 <span class="n">hits</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">r</span> <span class="o">&lt;=</span> <span class="n">K</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ranks</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 <span class="n">scores</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="p">{</span><span class="s1">'N'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">),</span> <span class="s1">'Hits@10'</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">hits</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
@@ -9292,97 +9465,97 @@ $$</p>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <style type="text/css">
 </style>
-<table id="T_90292">
+<table id="T_55c69">
 <thead>
 <tr>
 <th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_90292_level0_col0">N</th>
-<th class="col_heading level0 col1" id="T_90292_level0_col1">Hits@10</th>
-<th class="col_heading level0 col2" id="T_90292_level0_col2">HR@10</th>
-<th class="col_heading level0 col3" id="T_90292_level0_col3">MRR@10</th>
-<th class="col_heading level0 col4" id="T_90292_level0_col4">Fit + rank (s)</th>
+<th class="col_heading level0 col0" id="T_55c69_level0_col0">N</th>
+<th class="col_heading level0 col1" id="T_55c69_level0_col1">Hits@10</th>
+<th class="col_heading level0 col2" id="T_55c69_level0_col2">HR@10</th>
+<th class="col_heading level0 col3" id="T_55c69_level0_col3">MRR@10</th>
+<th class="col_heading level0 col4" id="T_55c69_level0_col4">Fit + rank (s)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_90292_level0_row0">B0 Global popularity</th>
-<td class="data row0 col0" id="T_90292_row0_col0">16,325</td>
-<td class="data row0 col1" id="T_90292_row0_col1">71</td>
-<td class="data row0 col2" id="T_90292_row0_col2">0.43%</td>
-<td class="data row0 col3" id="T_90292_row0_col3">0.0008</td>
-<td class="data row0 col4" id="T_90292_row0_col4">0.12</td>
+<th class="row_heading level0 row0" id="T_55c69_level0_row0">B0 Global popularity</th>
+<td class="data row0 col0" id="T_55c69_row0_col0">16,325</td>
+<td class="data row0 col1" id="T_55c69_row0_col1">71</td>
+<td class="data row0 col2" id="T_55c69_row0_col2">0.43%</td>
+<td class="data row0 col3" id="T_55c69_row0_col3">0.0008</td>
+<td class="data row0 col4" id="T_55c69_row0_col4">0.21</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_90292_level0_row1">B1 Category popularity</th>
-<td class="data row1 col0" id="T_90292_row1_col0">16,325</td>
-<td class="data row1 col1" id="T_90292_row1_col1">3,002</td>
-<td class="data row1 col2" id="T_90292_row1_col2">18.39%</td>
-<td class="data row1 col3" id="T_90292_row1_col3">0.0725</td>
-<td class="data row1 col4" id="T_90292_row1_col4">0.13</td>
+<th class="row_heading level0 row1" id="T_55c69_level0_row1">B1 Category popularity</th>
+<td class="data row1 col0" id="T_55c69_row1_col0">16,325</td>
+<td class="data row1 col1" id="T_55c69_row1_col1">3,002</td>
+<td class="data row1 col2" id="T_55c69_row1_col2">18.39%</td>
+<td class="data row1 col3" id="T_55c69_row1_col3">0.0725</td>
+<td class="data row1 col4" id="T_55c69_row1_col4">0.13</td>
 </tr>
 <tr>
-<th class="row_heading level0 row2" id="T_90292_level0_row2">B2 Recent category popularity</th>
-<td class="data row2 col0" id="T_90292_row2_col0">16,325</td>
-<td class="data row2 col1" id="T_90292_row2_col1">3,208</td>
-<td class="data row2 col2" id="T_90292_row2_col2">19.65%</td>
-<td class="data row2 col3" id="T_90292_row2_col3">0.0781</td>
-<td class="data row2 col4" id="T_90292_row2_col4">0.17</td>
+<th class="row_heading level0 row2" id="T_55c69_level0_row2">B2 Recent category popularity</th>
+<td class="data row2 col0" id="T_55c69_row2_col0">16,325</td>
+<td class="data row2 col1" id="T_55c69_row2_col1">3,208</td>
+<td class="data row2 col2" id="T_55c69_row2_col2">19.65%</td>
+<td class="data row2 col3" id="T_55c69_row2_col3">0.0781</td>
+<td class="data row2 col4" id="T_55c69_row2_col4">0.18</td>
 </tr>
 <tr>
-<th class="row_heading level0 row3" id="T_90292_level0_row3">M1 Item Jaccard</th>
-<td class="data row3 col0" id="T_90292_row3_col0">16,325</td>
-<td class="data row3 col1" id="T_90292_row3_col1">5,194</td>
-<td class="data row3 col2" id="T_90292_row3_col2">31.82%</td>
-<td class="data row3 col3" id="T_90292_row3_col3">0.1588</td>
-<td class="data row3 col4" id="T_90292_row3_col4">0.60</td>
+<th class="row_heading level0 row3" id="T_55c69_level0_row3">M1 Item Jaccard</th>
+<td class="data row3 col0" id="T_55c69_row3_col0">16,325</td>
+<td class="data row3 col1" id="T_55c69_row3_col1">5,194</td>
+<td class="data row3 col2" id="T_55c69_row3_col2">31.82%</td>
+<td class="data row3 col3" id="T_55c69_row3_col3">0.1588</td>
+<td class="data row3 col4" id="T_55c69_row3_col4">0.60</td>
 </tr>
 <tr>
-<th class="row_heading level0 row4" id="T_90292_level0_row4">M2 Directed</th>
-<td class="data row4 col0" id="T_90292_row4_col0">16,325</td>
-<td class="data row4 col1" id="T_90292_row4_col1">5,466</td>
-<td class="data row4 col2" id="T_90292_row4_col2">33.48%</td>
-<td class="data row4 col3" id="T_90292_row4_col3">0.1761</td>
-<td class="data row4 col4" id="T_90292_row4_col4">0.35</td>
+<th class="row_heading level0 row4" id="T_55c69_level0_row4">M2 Directed</th>
+<td class="data row4 col0" id="T_55c69_row4_col0">16,325</td>
+<td class="data row4 col1" id="T_55c69_row4_col1">5,466</td>
+<td class="data row4 col2" id="T_55c69_row4_col2">33.48%</td>
+<td class="data row4 col3" id="T_55c69_row4_col3">0.1761</td>
+<td class="data row4 col4" id="T_55c69_row4_col4">0.34</td>
 </tr>
 <tr>
-<th class="row_heading level0 row5" id="T_90292_level0_row5">M2 Symmetrized</th>
-<td class="data row5 col0" id="T_90292_row5_col0">16,325</td>
-<td class="data row5 col1" id="T_90292_row5_col1">5,783</td>
-<td class="data row5 col2" id="T_90292_row5_col2">35.42%</td>
-<td class="data row5 col3" id="T_90292_row5_col3">0.1821</td>
-<td class="data row5 col4" id="T_90292_row5_col4">0.40</td>
+<th class="row_heading level0 row5" id="T_55c69_level0_row5">M2 Symmetrized</th>
+<td class="data row5 col0" id="T_55c69_row5_col0">16,325</td>
+<td class="data row5 col1" id="T_55c69_row5_col1">5,783</td>
+<td class="data row5 col2" id="T_55c69_row5_col2">35.42%</td>
+<td class="data row5 col3" id="T_55c69_row5_col3">0.1821</td>
+<td class="data row5 col4" id="T_55c69_row5_col4">0.37</td>
 </tr>
 <tr>
-<th class="row_heading level0 row6" id="T_90292_level0_row6">M3 FMC</th>
-<td class="data row6 col0" id="T_90292_row6_col0">16,325</td>
-<td class="data row6 col1" id="T_90292_row6_col1">4,780</td>
-<td class="data row6 col2" id="T_90292_row6_col2">29.28%</td>
-<td class="data row6 col3" id="T_90292_row6_col3">0.1361</td>
-<td class="data row6 col4" id="T_90292_row6_col4">31.92</td>
+<th class="row_heading level0 row6" id="T_55c69_level0_row6">M3 FMC</th>
+<td class="data row6 col0" id="T_55c69_row6_col0">16,325</td>
+<td class="data row6 col1" id="T_55c69_row6_col1">4,780</td>
+<td class="data row6 col2" id="T_55c69_row6_col2">29.28%</td>
+<td class="data row6 col3" id="T_55c69_row6_col3">0.1361</td>
+<td class="data row6 col4" id="T_55c69_row6_col4">38.47</td>
 </tr>
 <tr>
-<th class="row_heading level0 row7" id="T_90292_level0_row7">M3 FMC without category</th>
-<td class="data row7 col0" id="T_90292_row7_col0">16,325</td>
-<td class="data row7 col1" id="T_90292_row7_col1">4,530</td>
-<td class="data row7 col2" id="T_90292_row7_col2">27.75%</td>
-<td class="data row7 col3" id="T_90292_row7_col3">0.1399</td>
-<td class="data row7 col4" id="T_90292_row7_col4">27.64</td>
+<th class="row_heading level0 row7" id="T_55c69_level0_row7">M3 FMC without category</th>
+<td class="data row7 col0" id="T_55c69_row7_col0">16,325</td>
+<td class="data row7 col1" id="T_55c69_row7_col1">4,530</td>
+<td class="data row7 col2" id="T_55c69_row7_col2">27.75%</td>
+<td class="data row7 col3" id="T_55c69_row7_col3">0.1399</td>
+<td class="data row7 col4" id="T_55c69_row7_col4">35.21</td>
 </tr>
 <tr>
-<th class="row_heading level0 row8" id="T_90292_level0_row8">M4 Back-off</th>
-<td class="data row8 col0" id="T_90292_row8_col0">16,325</td>
-<td class="data row8 col1" id="T_90292_row8_col1">5,548</td>
-<td class="data row8 col2" id="T_90292_row8_col2">33.98%</td>
-<td class="data row8 col3" id="T_90292_row8_col3">0.1787</td>
-<td class="data row8 col4" id="T_90292_row8_col4">0.89</td>
+<th class="row_heading level0 row8" id="T_55c69_level0_row8">M4 Back-off</th>
+<td class="data row8 col0" id="T_55c69_row8_col0">16,325</td>
+<td class="data row8 col1" id="T_55c69_row8_col1">5,548</td>
+<td class="data row8 col2" id="T_55c69_row8_col2">33.98%</td>
+<td class="data row8 col3" id="T_55c69_row8_col3">0.1787</td>
+<td class="data row8 col4" id="T_55c69_row8_col4">1.13</td>
 </tr>
 <tr>
-<th class="row_heading level0 row9" id="T_90292_level0_row9">M4 Back-off + parent category</th>
-<td class="data row9 col0" id="T_90292_row9_col0">16,325</td>
-<td class="data row9 col1" id="T_90292_row9_col1">5,548</td>
-<td class="data row9 col2" id="T_90292_row9_col2">33.98%</td>
-<td class="data row9 col3" id="T_90292_row9_col3">0.1787</td>
-<td class="data row9 col4" id="T_90292_row9_col4">0.82</td>
+<th class="row_heading level0 row9" id="T_55c69_level0_row9">M4 Back-off + parent category</th>
+<td class="data row9 col0" id="T_55c69_row9_col0">16,325</td>
+<td class="data row9 col1" id="T_55c69_row9_col1">5,548</td>
+<td class="data row9 col2" id="T_55c69_row9_col2">33.98%</td>
+<td class="data row9 col3" id="T_55c69_row9_col3">0.1787</td>
+<td class="data row9 col4" id="T_55c69_row9_col4">1.16</td>
 </tr>
 </tbody>
 </table>
@@ -9441,8 +9614,8 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="4.4-When-fallback-and-item-features-helped">4.4 When fallback and item features helped<a class="anchor-link" href="#4.4-When-fallback-and-item-features-helped">¶</a></h3><p>M4 added <strong>82 net hits</strong> over directed M2. Directed M2 had fewer than ten candidates in <strong>7,322 cases (44.85%)</strong>. M4 gained <strong>175</strong> hits and lost <strong>93</strong> in that group. Its first ten items stayed the same whenever directed M2 already filled all ten slots.</p>
-<p>How much the features helped depended on query support, which we measure as the number of fit sessions that viewed the query.</p>
+<h3 id="4.4-When-fallback-and-item-features-helped">4.4 When fallback and item features helped<a class="anchor-link" href="#4.4-When-fallback-and-item-features-helped">¶</a></h3><p>Directed M2 needed fallback in <strong>7,322 cases (44.85%)</strong>. M4 gained <strong>175</strong> hits and lost <strong>93</strong> there, for <strong>82 net hits</strong>. M4 left the other <strong>9,003</strong> lists alone. In those 9,003 cases, both M2 variants could fill ten slots without fallback, and the symmetrized variant still led by <strong>1.87 pp</strong>.</p>
+<p>Query support is the number of fitting sessions that viewed the query.</p>
 <table>
 <thead>
 <tr>
@@ -9453,12 +9626,12 @@ $$</p>
 </thead>
 <tbody>
 <tr>
-<td>Recent instead of lifetime category popularity</td>
+<td>Recent vs. lifetime category popularity</td>
 <td style="text-align:right">+1.26 pp</td>
 <td style="text-align:right">−0.11 pp</td>
 </tr>
 <tr>
-<td>Parent category in the M4 fallback</td>
+<td>Parent category in M4 fallback</td>
 <td style="text-align:right">0.00 pp</td>
 <td style="text-align:right">0.00 pp</td>
 </tr>
@@ -9469,7 +9642,7 @@ $$</p>
 </tr>
 </tbody>
 </table>
-<p>The recent list improved overall while showing a small drop for sparse queries. Category embeddings helped the tested FMC most in the sparse group. The plots show how the scores change with list length, historical support, and day within the retrospective window. The daily scores all come from the same frozen fit.</p>
+<p>The parent-category fallback changed one top-ten list without changing its hit status. The plots show how scores vary with list length, query support, and day. The daily plot uses a fixed fit.</p>
 </div>
 </div>
 </div>
@@ -9478,7 +9651,7 @@ $$</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Each row of D has unique candidates and excludes self-transitions.</span>
@@ -9494,6 +9667,18 @@ $$</p>
                  <span class="s1">'Δ HR@10 (pp)'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">m4_hit</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">m2_hit</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="k">if</span> <span class="n">mask</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">})</span>
 <span class="n">fallback</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'Cohort'</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">fallback</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">({</span><span class="s1">'Share of labeled cases'</span><span class="p">:</span> <span class="s1">'</span><span class="si">{:.2%}</span><span class="s1">'</span><span class="p">,</span> <span class="s1">'Δ HR@10 (pp)'</span><span class="p">:</span> <span class="s1">'</span><span class="si">{:+.2f}</span><span class="s1">'</span><span class="p">}))</span>
+
+<span class="n">full</span> <span class="o">=</span> <span class="o">~</span><span class="n">needs_fallback</span>
+<span class="n">symmetric_hit</span> <span class="o">=</span> <span class="n">hits</span><span class="p">[</span><span class="s1">'M2 Symmetrized'</span><span class="p">]</span>
+<span class="n">difference</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">symmetric_hit</span><span class="p">[</span><span class="n">full</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">m2_hit</span><span class="p">[</span><span class="n">full</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"On the </span><span class="si">{</span><span class="n">full</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> cases with ten directed candidates, "</span>
+      <span class="sa">f</span><span class="s2">"symmetrized M2 led by </span><span class="si">{</span><span class="n">difference</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> pp."</span><span class="p">)</span>
+
+<span class="n">changed_lists</span> <span class="o">=</span> <span class="p">(</span><span class="n">parent_recs</span><span class="p">[:,</span> <span class="p">:</span><span class="n">K</span><span class="p">]</span> <span class="o">!=</span> <span class="n">m4_recs</span><span class="p">[:,</span> <span class="p">:</span><span class="n">K</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">parent_hit</span> <span class="o">=</span> <span class="n">hits</span><span class="p">[</span><span class="s1">'M4 Back-off + parent category'</span><span class="p">]</span>
+<span class="n">changed_hits</span> <span class="o">=</span> <span class="p">(</span><span class="n">parent_hit</span> <span class="o">!=</span> <span class="n">m4_hit</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parent-category fallback changed </span><span class="si">{</span><span class="n">changed_lists</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> Top 10 list(s) "</span>
+      <span class="sa">f</span><span class="s2">"and </span><span class="si">{</span><span class="n">changed_hits</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> hit outcome(s)."</span><span class="p">)</span>
 
 <span class="n">support</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">fit_test</span><span class="o">.</span><span class="n">pop</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">fit_test</span><span class="o">.</span><span class="n">items</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
 <span class="n">feature_pairs</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'B2 Recent category popularity'</span><span class="p">,</span> <span class="s1">'B1 Category popularity'</span><span class="p">),</span>
@@ -9549,17 +9734,17 @@ $$</p>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <style type="text/css">
 </style>
-<table id="T_361ce">
+<table id="T_d9573">
 <thead>
 <tr>
 <th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_361ce_level0_col0">N</th>
-<th class="col_heading level0 col1" id="T_361ce_level0_col1">Share of labeled cases</th>
-<th class="col_heading level0 col2" id="T_361ce_level0_col2">M2 hits</th>
-<th class="col_heading level0 col3" id="T_361ce_level0_col3">M4 hits</th>
-<th class="col_heading level0 col4" id="T_361ce_level0_col4">M4 added hits</th>
-<th class="col_heading level0 col5" id="T_361ce_level0_col5">M4 lost hits</th>
-<th class="col_heading level0 col6" id="T_361ce_level0_col6">Δ HR@10 (pp)</th>
+<th class="col_heading level0 col0" id="T_d9573_level0_col0">N</th>
+<th class="col_heading level0 col1" id="T_d9573_level0_col1">Share of labeled cases</th>
+<th class="col_heading level0 col2" id="T_d9573_level0_col2">M2 hits</th>
+<th class="col_heading level0 col3" id="T_d9573_level0_col3">M4 hits</th>
+<th class="col_heading level0 col4" id="T_d9573_level0_col4">M4 added hits</th>
+<th class="col_heading level0 col5" id="T_d9573_level0_col5">M4 lost hits</th>
+<th class="col_heading level0 col6" id="T_d9573_level0_col6">Δ HR@10 (pp)</th>
 </tr>
 <tr>
 <th class="index_name level0">Cohort</th>
@@ -9574,24 +9759,175 @@ $$</p>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_361ce_level0_row0">M2 needs fallback</th>
-<td class="data row0 col0" id="T_361ce_row0_col0">7322</td>
-<td class="data row0 col1" id="T_361ce_row0_col1">44.85%</td>
-<td class="data row0 col2" id="T_361ce_row0_col2">1913</td>
-<td class="data row0 col3" id="T_361ce_row0_col3">1995</td>
-<td class="data row0 col4" id="T_361ce_row0_col4">175</td>
-<td class="data row0 col5" id="T_361ce_row0_col5">93</td>
-<td class="data row0 col6" id="T_361ce_row0_col6">+1.12</td>
+<th class="row_heading level0 row0" id="T_d9573_level0_row0">M2 needs fallback</th>
+<td class="data row0 col0" id="T_d9573_row0_col0">7322</td>
+<td class="data row0 col1" id="T_d9573_row0_col1">44.85%</td>
+<td class="data row0 col2" id="T_d9573_row0_col2">1913</td>
+<td class="data row0 col3" id="T_d9573_row0_col3">1995</td>
+<td class="data row0 col4" id="T_d9573_row0_col4">175</td>
+<td class="data row0 col5" id="T_d9573_row0_col5">93</td>
+<td class="data row0 col6" id="T_d9573_row0_col6">+1.12</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_361ce_level0_row1">M2 fills 10 slots</th>
-<td class="data row1 col0" id="T_361ce_row1_col0">9003</td>
-<td class="data row1 col1" id="T_361ce_row1_col1">55.15%</td>
-<td class="data row1 col2" id="T_361ce_row1_col2">3553</td>
-<td class="data row1 col3" id="T_361ce_row1_col3">3553</td>
-<td class="data row1 col4" id="T_361ce_row1_col4">0</td>
-<td class="data row1 col5" id="T_361ce_row1_col5">0</td>
-<td class="data row1 col6" id="T_361ce_row1_col6">+0.00</td>
+<th class="row_heading level0 row1" id="T_d9573_level0_row1">M2 fills 10 slots</th>
+<td class="data row1 col0" id="T_d9573_row1_col0">9003</td>
+<td class="data row1 col1" id="T_d9573_row1_col1">55.15%</td>
+<td class="data row1 col2" id="T_d9573_row1_col2">3553</td>
+<td class="data row1 col3" id="T_d9573_row1_col3">3553</td>
+<td class="data row1 col4" id="T_d9573_row1_col4">0</td>
+<td class="data row1 col5" id="T_d9573_row1_col5">0</td>
+<td class="data row1 col6" id="T_d9573_row1_col6">+0.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>On the 9,003 cases with ten directed candidates, symmetrized M2 led by 1.87 pp.
+Parent-category fallback changed 1 Top 10 list(s) and 0 hit outcome(s).
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<style type="text/css">
+</style>
+<table id="T_9efbd">
+<thead>
+<tr>
+<th class="blank level0"> </th>
+<th class="col_heading level0 col0" id="T_9efbd_level0_col0">Cohort</th>
+<th class="col_heading level0 col1" id="T_9efbd_level0_col1">N</th>
+<th class="col_heading level0 col2" id="T_9efbd_level0_col2">Variant</th>
+<th class="col_heading level0 col3" id="T_9efbd_level0_col3">Control</th>
+<th class="col_heading level0 col4" id="T_9efbd_level0_col4">Variant HR@10</th>
+<th class="col_heading level0 col5" id="T_9efbd_level0_col5">Control HR@10</th>
+<th class="col_heading level0 col6" id="T_9efbd_level0_col6">Δ HR@10 (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th class="row_heading level0 row0" id="T_9efbd_level0_row0">0</th>
+<td class="data row0 col0" id="T_9efbd_row0_col0">All cases</td>
+<td class="data row0 col1" id="T_9efbd_row0_col1">16325</td>
+<td class="data row0 col2" id="T_9efbd_row0_col2">B2 Recent category popularity</td>
+<td class="data row0 col3" id="T_9efbd_row0_col3">B1 Category popularity</td>
+<td class="data row0 col4" id="T_9efbd_row0_col4">19.65%</td>
+<td class="data row0 col5" id="T_9efbd_row0_col5">18.39%</td>
+<td class="data row0 col6" id="T_9efbd_row0_col6">+1.26</td>
+</tr>
+<tr>
+<th class="row_heading level0 row1" id="T_9efbd_level0_row1">1</th>
+<td class="data row1 col0" id="T_9efbd_row1_col0">All cases</td>
+<td class="data row1 col1" id="T_9efbd_row1_col1">16325</td>
+<td class="data row1 col2" id="T_9efbd_row1_col2">M4 Back-off + parent category</td>
+<td class="data row1 col3" id="T_9efbd_row1_col3">M4 Back-off</td>
+<td class="data row1 col4" id="T_9efbd_row1_col4">33.98%</td>
+<td class="data row1 col5" id="T_9efbd_row1_col5">33.98%</td>
+<td class="data row1 col6" id="T_9efbd_row1_col6">+0.00</td>
+</tr>
+<tr>
+<th class="row_heading level0 row2" id="T_9efbd_level0_row2">2</th>
+<td class="data row2 col0" id="T_9efbd_row2_col0">All cases</td>
+<td class="data row2 col1" id="T_9efbd_row2_col1">16325</td>
+<td class="data row2 col2" id="T_9efbd_row2_col2">M3 FMC</td>
+<td class="data row2 col3" id="T_9efbd_row2_col3">M3 FMC without category</td>
+<td class="data row2 col4" id="T_9efbd_row2_col4">29.28%</td>
+<td class="data row2 col5" id="T_9efbd_row2_col5">27.75%</td>
+<td class="data row2 col6" id="T_9efbd_row2_col6">+1.53</td>
+</tr>
+<tr>
+<th class="row_heading level0 row3" id="T_9efbd_level0_row3">3</th>
+<td class="data row3 col0" id="T_9efbd_row3_col0">Unseen query</td>
+<td class="data row3 col1" id="T_9efbd_row3_col1">821</td>
+<td class="data row3 col2" id="T_9efbd_row3_col2">B2 Recent category popularity</td>
+<td class="data row3 col3" id="T_9efbd_row3_col3">B1 Category popularity</td>
+<td class="data row3 col4" id="T_9efbd_row3_col4">6.21%</td>
+<td class="data row3 col5" id="T_9efbd_row3_col5">7.06%</td>
+<td class="data row3 col6" id="T_9efbd_row3_col6">-0.85</td>
+</tr>
+<tr>
+<th class="row_heading level0 row4" id="T_9efbd_level0_row4">4</th>
+<td class="data row4 col0" id="T_9efbd_row4_col0">Unseen query</td>
+<td class="data row4 col1" id="T_9efbd_row4_col1">821</td>
+<td class="data row4 col2" id="T_9efbd_row4_col2">M4 Back-off + parent category</td>
+<td class="data row4 col3" id="T_9efbd_row4_col3">M4 Back-off</td>
+<td class="data row4 col4" id="T_9efbd_row4_col4">7.06%</td>
+<td class="data row4 col5" id="T_9efbd_row4_col5">7.06%</td>
+<td class="data row4 col6" id="T_9efbd_row4_col6">+0.00</td>
+</tr>
+<tr>
+<th class="row_heading level0 row5" id="T_9efbd_level0_row5">5</th>
+<td class="data row5 col0" id="T_9efbd_row5_col0">Unseen query</td>
+<td class="data row5 col1" id="T_9efbd_row5_col1">821</td>
+<td class="data row5 col2" id="T_9efbd_row5_col2">M3 FMC</td>
+<td class="data row5 col3" id="T_9efbd_row5_col3">M3 FMC without category</td>
+<td class="data row5 col4" id="T_9efbd_row5_col4">8.16%</td>
+<td class="data row5 col5" id="T_9efbd_row5_col5">0.00%</td>
+<td class="data row5 col6" id="T_9efbd_row5_col6">+8.16</td>
+</tr>
+<tr>
+<th class="row_heading level0 row6" id="T_9efbd_level0_row6">6</th>
+<td class="data row6 col0" id="T_9efbd_row6_col0">Query support 1–4</td>
+<td class="data row6 col1" id="T_9efbd_row6_col1">1833</td>
+<td class="data row6 col2" id="T_9efbd_row6_col2">B2 Recent category popularity</td>
+<td class="data row6 col3" id="T_9efbd_row6_col3">B1 Category popularity</td>
+<td class="data row6 col4" id="T_9efbd_row6_col4">9.17%</td>
+<td class="data row6 col5" id="T_9efbd_row6_col5">8.95%</td>
+<td class="data row6 col6" id="T_9efbd_row6_col6">+0.22</td>
+</tr>
+<tr>
+<th class="row_heading level0 row7" id="T_9efbd_level0_row7">7</th>
+<td class="data row7 col0" id="T_9efbd_row7_col0">Query support 1–4</td>
+<td class="data row7 col1" id="T_9efbd_row7_col1">1833</td>
+<td class="data row7 col2" id="T_9efbd_row7_col2">M4 Back-off + parent category</td>
+<td class="data row7 col3" id="T_9efbd_row7_col3">M4 Back-off</td>
+<td class="data row7 col4" id="T_9efbd_row7_col4">15.88%</td>
+<td class="data row7 col5" id="T_9efbd_row7_col5">15.88%</td>
+<td class="data row7 col6" id="T_9efbd_row7_col6">+0.00</td>
+</tr>
+<tr>
+<th class="row_heading level0 row8" id="T_9efbd_level0_row8">8</th>
+<td class="data row8 col0" id="T_9efbd_row8_col0">Query support 1–4</td>
+<td class="data row8 col1" id="T_9efbd_row8_col1">1833</td>
+<td class="data row8 col2" id="T_9efbd_row8_col2">M3 FMC</td>
+<td class="data row8 col3" id="T_9efbd_row8_col3">M3 FMC without category</td>
+<td class="data row8 col4" id="T_9efbd_row8_col4">10.58%</td>
+<td class="data row8 col5" id="T_9efbd_row8_col5">3.71%</td>
+<td class="data row8 col6" id="T_9efbd_row8_col6">+6.87</td>
+</tr>
+<tr>
+<th class="row_heading level0 row9" id="T_9efbd_level0_row9">9</th>
+<td class="data row9 col0" id="T_9efbd_row9_col0">Query support 0–4</td>
+<td class="data row9 col1" id="T_9efbd_row9_col1">2654</td>
+<td class="data row9 col2" id="T_9efbd_row9_col2">B2 Recent category popularity</td>
+<td class="data row9 col3" id="T_9efbd_row9_col3">B1 Category popularity</td>
+<td class="data row9 col4" id="T_9efbd_row9_col4">8.25%</td>
+<td class="data row9 col5" id="T_9efbd_row9_col5">8.36%</td>
+<td class="data row9 col6" id="T_9efbd_row9_col6">-0.11</td>
+</tr>
+<tr>
+<th class="row_heading level0 row10" id="T_9efbd_level0_row10">10</th>
+<td class="data row10 col0" id="T_9efbd_row10_col0">Query support 0–4</td>
+<td class="data row10 col1" id="T_9efbd_row10_col1">2654</td>
+<td class="data row10 col2" id="T_9efbd_row10_col2">M4 Back-off + parent category</td>
+<td class="data row10 col3" id="T_9efbd_row10_col3">M4 Back-off</td>
+<td class="data row10 col4" id="T_9efbd_row10_col4">13.15%</td>
+<td class="data row10 col5" id="T_9efbd_row10_col5">13.15%</td>
+<td class="data row10 col6" id="T_9efbd_row10_col6">+0.00</td>
+</tr>
+<tr>
+<th class="row_heading level0 row11" id="T_9efbd_level0_row11">11</th>
+<td class="data row11 col0" id="T_9efbd_row11_col0">Query support 0–4</td>
+<td class="data row11 col1" id="T_9efbd_row11_col1">2654</td>
+<td class="data row11 col2" id="T_9efbd_row11_col2">M3 FMC</td>
+<td class="data row11 col3" id="T_9efbd_row11_col3">M3 FMC without category</td>
+<td class="data row11 col4" id="T_9efbd_row11_col4">9.83%</td>
+<td class="data row11 col5" id="T_9efbd_row11_col5">2.56%</td>
+<td class="data row11 col6" id="T_9efbd_row11_col6">+7.27</td>
 </tr>
 </tbody>
 </table>
@@ -9602,212 +9938,69 @@ $$</p>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <style type="text/css">
 </style>
-<table id="T_0bd2b">
+<table id="T_a29c3">
 <thead>
 <tr>
 <th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_0bd2b_level0_col0">Cohort</th>
-<th class="col_heading level0 col1" id="T_0bd2b_level0_col1">N</th>
-<th class="col_heading level0 col2" id="T_0bd2b_level0_col2">Variant</th>
-<th class="col_heading level0 col3" id="T_0bd2b_level0_col3">Control</th>
-<th class="col_heading level0 col4" id="T_0bd2b_level0_col4">Variant HR@10</th>
-<th class="col_heading level0 col5" id="T_0bd2b_level0_col5">Control HR@10</th>
-<th class="col_heading level0 col6" id="T_0bd2b_level0_col6">Δ HR@10 (pp)</th>
+<th class="col_heading level0 col0" id="T_a29c3_level0_col0">N</th>
+<th class="col_heading level0 col1" id="T_a29c3_level0_col1">B1 Category popularity</th>
+<th class="col_heading level0 col2" id="T_a29c3_level0_col2">M1 Item Jaccard</th>
+<th class="col_heading level0 col3" id="T_a29c3_level0_col3">M2 Directed</th>
+<th class="col_heading level0 col4" id="T_a29c3_level0_col4">M2 Symmetrized</th>
+<th class="col_heading level0 col5" id="T_a29c3_level0_col5">M3 FMC</th>
+<th class="col_heading level0 col6" id="T_a29c3_level0_col6">M4 Back-off</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_0bd2b_level0_row0">0</th>
-<td class="data row0 col0" id="T_0bd2b_row0_col0">All cases</td>
-<td class="data row0 col1" id="T_0bd2b_row0_col1">16325</td>
-<td class="data row0 col2" id="T_0bd2b_row0_col2">B2 Recent category popularity</td>
-<td class="data row0 col3" id="T_0bd2b_row0_col3">B1 Category popularity</td>
-<td class="data row0 col4" id="T_0bd2b_row0_col4">19.65%</td>
-<td class="data row0 col5" id="T_0bd2b_row0_col5">18.39%</td>
-<td class="data row0 col6" id="T_0bd2b_row0_col6">+1.26</td>
+<th class="row_heading level0 row0" id="T_a29c3_level0_row0">Unseen</th>
+<td class="data row0 col0" id="T_a29c3_row0_col0">821</td>
+<td class="data row0 col1" id="T_a29c3_row0_col1">7.06%</td>
+<td class="data row0 col2" id="T_a29c3_row0_col2">7.06%</td>
+<td class="data row0 col3" id="T_a29c3_row0_col3">7.06%</td>
+<td class="data row0 col4" id="T_a29c3_row0_col4">7.06%</td>
+<td class="data row0 col5" id="T_a29c3_row0_col5">8.16%</td>
+<td class="data row0 col6" id="T_a29c3_row0_col6">7.06%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_0bd2b_level0_row1">1</th>
-<td class="data row1 col0" id="T_0bd2b_row1_col0">All cases</td>
-<td class="data row1 col1" id="T_0bd2b_row1_col1">16325</td>
-<td class="data row1 col2" id="T_0bd2b_row1_col2">M4 Back-off + parent category</td>
-<td class="data row1 col3" id="T_0bd2b_row1_col3">M4 Back-off</td>
-<td class="data row1 col4" id="T_0bd2b_row1_col4">33.98%</td>
-<td class="data row1 col5" id="T_0bd2b_row1_col5">33.98%</td>
-<td class="data row1 col6" id="T_0bd2b_row1_col6">+0.00</td>
+<th class="row_heading level0 row1" id="T_a29c3_level0_row1">1–4</th>
+<td class="data row1 col0" id="T_a29c3_row1_col0">1833</td>
+<td class="data row1 col1" id="T_a29c3_row1_col1">8.95%</td>
+<td class="data row1 col2" id="T_a29c3_row1_col2">15.55%</td>
+<td class="data row1 col3" id="T_a29c3_row1_col3">14.62%</td>
+<td class="data row1 col4" id="T_a29c3_row1_col4">16.75%</td>
+<td class="data row1 col5" id="T_a29c3_row1_col5">10.58%</td>
+<td class="data row1 col6" id="T_a29c3_row1_col6">15.88%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row2" id="T_0bd2b_level0_row2">2</th>
-<td class="data row2 col0" id="T_0bd2b_row2_col0">All cases</td>
-<td class="data row2 col1" id="T_0bd2b_row2_col1">16325</td>
-<td class="data row2 col2" id="T_0bd2b_row2_col2">M3 FMC</td>
-<td class="data row2 col3" id="T_0bd2b_row2_col3">M3 FMC without category</td>
-<td class="data row2 col4" id="T_0bd2b_row2_col4">29.28%</td>
-<td class="data row2 col5" id="T_0bd2b_row2_col5">27.75%</td>
-<td class="data row2 col6" id="T_0bd2b_row2_col6">+1.53</td>
+<th class="row_heading level0 row2" id="T_a29c3_level0_row2">5–19</th>
+<td class="data row2 col0" id="T_a29c3_row2_col0">3643</td>
+<td class="data row2 col1" id="T_a29c3_row2_col1">13.31%</td>
+<td class="data row2 col2" id="T_a29c3_row2_col2">24.27%</td>
+<td class="data row2 col3" id="T_a29c3_row2_col3">25.67%</td>
+<td class="data row2 col4" id="T_a29c3_row2_col4">28.96%</td>
+<td class="data row2 col5" id="T_a29c3_row2_col5">19.98%</td>
+<td class="data row2 col6" id="T_a29c3_row2_col6">26.65%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row3" id="T_0bd2b_level0_row3">3</th>
-<td class="data row3 col0" id="T_0bd2b_row3_col0">Unseen query</td>
-<td class="data row3 col1" id="T_0bd2b_row3_col1">821</td>
-<td class="data row3 col2" id="T_0bd2b_row3_col2">B2 Recent category popularity</td>
-<td class="data row3 col3" id="T_0bd2b_row3_col3">B1 Category popularity</td>
-<td class="data row3 col4" id="T_0bd2b_row3_col4">6.21%</td>
-<td class="data row3 col5" id="T_0bd2b_row3_col5">7.06%</td>
-<td class="data row3 col6" id="T_0bd2b_row3_col6">-0.85</td>
+<th class="row_heading level0 row3" id="T_a29c3_level0_row3">20–99</th>
+<td class="data row3 col0" id="T_a29c3_row3_col0">6060</td>
+<td class="data row3 col1" id="T_a29c3_row3_col1">18.09%</td>
+<td class="data row3 col2" id="T_a29c3_row3_col2">34.32%</td>
+<td class="data row3 col3" id="T_a29c3_row3_col3">36.55%</td>
+<td class="data row3 col4" id="T_a29c3_row3_col4">39.06%</td>
+<td class="data row3 col5" id="T_a29c3_row3_col5">32.57%</td>
+<td class="data row3 col6" id="T_a29c3_row3_col6">36.85%</td>
 </tr>
 <tr>
-<th class="row_heading level0 row4" id="T_0bd2b_level0_row4">4</th>
-<td class="data row4 col0" id="T_0bd2b_row4_col0">Unseen query</td>
-<td class="data row4 col1" id="T_0bd2b_row4_col1">821</td>
-<td class="data row4 col2" id="T_0bd2b_row4_col2">M4 Back-off + parent category</td>
-<td class="data row4 col3" id="T_0bd2b_row4_col3">M4 Back-off</td>
-<td class="data row4 col4" id="T_0bd2b_row4_col4">7.06%</td>
-<td class="data row4 col5" id="T_0bd2b_row4_col5">7.06%</td>
-<td class="data row4 col6" id="T_0bd2b_row4_col6">+0.00</td>
-</tr>
-<tr>
-<th class="row_heading level0 row5" id="T_0bd2b_level0_row5">5</th>
-<td class="data row5 col0" id="T_0bd2b_row5_col0">Unseen query</td>
-<td class="data row5 col1" id="T_0bd2b_row5_col1">821</td>
-<td class="data row5 col2" id="T_0bd2b_row5_col2">M3 FMC</td>
-<td class="data row5 col3" id="T_0bd2b_row5_col3">M3 FMC without category</td>
-<td class="data row5 col4" id="T_0bd2b_row5_col4">8.16%</td>
-<td class="data row5 col5" id="T_0bd2b_row5_col5">0.00%</td>
-<td class="data row5 col6" id="T_0bd2b_row5_col6">+8.16</td>
-</tr>
-<tr>
-<th class="row_heading level0 row6" id="T_0bd2b_level0_row6">6</th>
-<td class="data row6 col0" id="T_0bd2b_row6_col0">Query support 1–4</td>
-<td class="data row6 col1" id="T_0bd2b_row6_col1">1833</td>
-<td class="data row6 col2" id="T_0bd2b_row6_col2">B2 Recent category popularity</td>
-<td class="data row6 col3" id="T_0bd2b_row6_col3">B1 Category popularity</td>
-<td class="data row6 col4" id="T_0bd2b_row6_col4">9.17%</td>
-<td class="data row6 col5" id="T_0bd2b_row6_col5">8.95%</td>
-<td class="data row6 col6" id="T_0bd2b_row6_col6">+0.22</td>
-</tr>
-<tr>
-<th class="row_heading level0 row7" id="T_0bd2b_level0_row7">7</th>
-<td class="data row7 col0" id="T_0bd2b_row7_col0">Query support 1–4</td>
-<td class="data row7 col1" id="T_0bd2b_row7_col1">1833</td>
-<td class="data row7 col2" id="T_0bd2b_row7_col2">M4 Back-off + parent category</td>
-<td class="data row7 col3" id="T_0bd2b_row7_col3">M4 Back-off</td>
-<td class="data row7 col4" id="T_0bd2b_row7_col4">15.88%</td>
-<td class="data row7 col5" id="T_0bd2b_row7_col5">15.88%</td>
-<td class="data row7 col6" id="T_0bd2b_row7_col6">+0.00</td>
-</tr>
-<tr>
-<th class="row_heading level0 row8" id="T_0bd2b_level0_row8">8</th>
-<td class="data row8 col0" id="T_0bd2b_row8_col0">Query support 1–4</td>
-<td class="data row8 col1" id="T_0bd2b_row8_col1">1833</td>
-<td class="data row8 col2" id="T_0bd2b_row8_col2">M3 FMC</td>
-<td class="data row8 col3" id="T_0bd2b_row8_col3">M3 FMC without category</td>
-<td class="data row8 col4" id="T_0bd2b_row8_col4">10.58%</td>
-<td class="data row8 col5" id="T_0bd2b_row8_col5">3.71%</td>
-<td class="data row8 col6" id="T_0bd2b_row8_col6">+6.87</td>
-</tr>
-<tr>
-<th class="row_heading level0 row9" id="T_0bd2b_level0_row9">9</th>
-<td class="data row9 col0" id="T_0bd2b_row9_col0">Query support 0–4</td>
-<td class="data row9 col1" id="T_0bd2b_row9_col1">2654</td>
-<td class="data row9 col2" id="T_0bd2b_row9_col2">B2 Recent category popularity</td>
-<td class="data row9 col3" id="T_0bd2b_row9_col3">B1 Category popularity</td>
-<td class="data row9 col4" id="T_0bd2b_row9_col4">8.25%</td>
-<td class="data row9 col5" id="T_0bd2b_row9_col5">8.36%</td>
-<td class="data row9 col6" id="T_0bd2b_row9_col6">-0.11</td>
-</tr>
-<tr>
-<th class="row_heading level0 row10" id="T_0bd2b_level0_row10">10</th>
-<td class="data row10 col0" id="T_0bd2b_row10_col0">Query support 0–4</td>
-<td class="data row10 col1" id="T_0bd2b_row10_col1">2654</td>
-<td class="data row10 col2" id="T_0bd2b_row10_col2">M4 Back-off + parent category</td>
-<td class="data row10 col3" id="T_0bd2b_row10_col3">M4 Back-off</td>
-<td class="data row10 col4" id="T_0bd2b_row10_col4">13.15%</td>
-<td class="data row10 col5" id="T_0bd2b_row10_col5">13.15%</td>
-<td class="data row10 col6" id="T_0bd2b_row10_col6">+0.00</td>
-</tr>
-<tr>
-<th class="row_heading level0 row11" id="T_0bd2b_level0_row11">11</th>
-<td class="data row11 col0" id="T_0bd2b_row11_col0">Query support 0–4</td>
-<td class="data row11 col1" id="T_0bd2b_row11_col1">2654</td>
-<td class="data row11 col2" id="T_0bd2b_row11_col2">M3 FMC</td>
-<td class="data row11 col3" id="T_0bd2b_row11_col3">M3 FMC without category</td>
-<td class="data row11 col4" id="T_0bd2b_row11_col4">9.83%</td>
-<td class="data row11 col5" id="T_0bd2b_row11_col5">2.56%</td>
-<td class="data row11 col6" id="T_0bd2b_row11_col6">+7.27</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
-<style type="text/css">
-</style>
-<table id="T_d9534">
-<thead>
-<tr>
-<th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_d9534_level0_col0">N</th>
-<th class="col_heading level0 col1" id="T_d9534_level0_col1">B1 Category popularity</th>
-<th class="col_heading level0 col2" id="T_d9534_level0_col2">M1 Item Jaccard</th>
-<th class="col_heading level0 col3" id="T_d9534_level0_col3">M2 Directed</th>
-<th class="col_heading level0 col4" id="T_d9534_level0_col4">M2 Symmetrized</th>
-<th class="col_heading level0 col5" id="T_d9534_level0_col5">M3 FMC</th>
-<th class="col_heading level0 col6" id="T_d9534_level0_col6">M4 Back-off</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th class="row_heading level0 row0" id="T_d9534_level0_row0">Unseen</th>
-<td class="data row0 col0" id="T_d9534_row0_col0">821</td>
-<td class="data row0 col1" id="T_d9534_row0_col1">7.06%</td>
-<td class="data row0 col2" id="T_d9534_row0_col2">7.06%</td>
-<td class="data row0 col3" id="T_d9534_row0_col3">7.06%</td>
-<td class="data row0 col4" id="T_d9534_row0_col4">7.06%</td>
-<td class="data row0 col5" id="T_d9534_row0_col5">8.16%</td>
-<td class="data row0 col6" id="T_d9534_row0_col6">7.06%</td>
-</tr>
-<tr>
-<th class="row_heading level0 row1" id="T_d9534_level0_row1">1–4</th>
-<td class="data row1 col0" id="T_d9534_row1_col0">1833</td>
-<td class="data row1 col1" id="T_d9534_row1_col1">8.95%</td>
-<td class="data row1 col2" id="T_d9534_row1_col2">15.55%</td>
-<td class="data row1 col3" id="T_d9534_row1_col3">14.62%</td>
-<td class="data row1 col4" id="T_d9534_row1_col4">16.75%</td>
-<td class="data row1 col5" id="T_d9534_row1_col5">10.58%</td>
-<td class="data row1 col6" id="T_d9534_row1_col6">15.88%</td>
-</tr>
-<tr>
-<th class="row_heading level0 row2" id="T_d9534_level0_row2">5–19</th>
-<td class="data row2 col0" id="T_d9534_row2_col0">3643</td>
-<td class="data row2 col1" id="T_d9534_row2_col1">13.31%</td>
-<td class="data row2 col2" id="T_d9534_row2_col2">24.27%</td>
-<td class="data row2 col3" id="T_d9534_row2_col3">25.67%</td>
-<td class="data row2 col4" id="T_d9534_row2_col4">28.96%</td>
-<td class="data row2 col5" id="T_d9534_row2_col5">19.98%</td>
-<td class="data row2 col6" id="T_d9534_row2_col6">26.65%</td>
-</tr>
-<tr>
-<th class="row_heading level0 row3" id="T_d9534_level0_row3">20–99</th>
-<td class="data row3 col0" id="T_d9534_row3_col0">6060</td>
-<td class="data row3 col1" id="T_d9534_row3_col1">18.09%</td>
-<td class="data row3 col2" id="T_d9534_row3_col2">34.32%</td>
-<td class="data row3 col3" id="T_d9534_row3_col3">36.55%</td>
-<td class="data row3 col4" id="T_d9534_row3_col4">39.06%</td>
-<td class="data row3 col5" id="T_d9534_row3_col5">32.57%</td>
-<td class="data row3 col6" id="T_d9534_row3_col6">36.85%</td>
-</tr>
-<tr>
-<th class="row_heading level0 row4" id="T_d9534_level0_row4">100+</th>
-<td class="data row4 col0" id="T_d9534_row4_col0">3968</td>
-<td class="data row4 col1" id="T_d9534_row4_col1">30.22%</td>
-<td class="data row4 col2" id="T_d9534_row4_col2">47.56%</td>
-<td class="data row4 col3" id="T_d9534_row4_col3">50.15%</td>
-<td class="data row4 col4" id="T_d9534_row4_col4">50.30%</td>
-<td class="data row4 col5" id="T_d9534_row4_col5">45.79%</td>
-<td class="data row4 col6" id="T_d9534_row4_col6">50.28%</td>
+<th class="row_heading level0 row4" id="T_a29c3_level0_row4">100+</th>
+<td class="data row4 col0" id="T_a29c3_row4_col0">3968</td>
+<td class="data row4 col1" id="T_a29c3_row4_col1">30.22%</td>
+<td class="data row4 col2" id="T_a29c3_row4_col2">47.56%</td>
+<td class="data row4 col3" id="T_a29c3_row4_col3">50.15%</td>
+<td class="data row4 col4" id="T_a29c3_row4_col4">50.30%</td>
+<td class="data row4 col5" id="T_a29c3_row4_col5">45.79%</td>
+<td class="data row4 col6" id="T_a29c3_row4_col6">50.28%</td>
 </tr>
 </tbody>
 </table>
@@ -9828,9 +10021,10 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="5.-Discussion-of-related-work">5. Discussion of related work<a class="anchor-link" href="#5.-Discussion-of-related-work">¶</a></h2><p>In the retrospective evaluation window, symmetrized M2 reached 35.42% HR@10, compared with 29.28% for the tested FMC. That echoes <a href="https://doi.org/10.1007/s11257-020-09277-1">Ludewig et al. (2021)</a>, who found that nearest-neighbor methods led the accuracy comparisons on Retail Rocket. <a href="https://doi.org/10.3390/e24111575">Maher et al. (2022)</a> also found competitive results for VSKNN, while some neural methods ranked near the top under their protocol. In our setup, each case supplies one view, the next item must be different, and an out-of-catalog target still counts as a miss. The papers use different evaluation populations and procedures, so we compare the qualitative pattern.</p>
-<p><a href="https://arxiv.org/abs/2010.11060">Ji et al. (2023)</a> show that learning from future interactions can change relative model rankings. Our cutoff applies to both the session history and item categories. <a href="https://doi.org/10.1145/1772690.1772773">Rendle et al. (2010)</a> provide the FPMC formulation behind M3, and Yi et al. motivate the destination-frequency correction in the in-batch run.</p>
-<p>These metrics cover next-view prediction in one retailer’s log. A rollout experiment would randomize at the first product view and compare 30-minute add-to-cart rates among all assigned visitors.</p>
+<h2 id="5.-Discussion-of-related-work">5. Discussion of related work<a class="anchor-link" href="#5.-Discussion-of-related-work">¶</a></h2><p>Retail Rocket is a benchmark for predicting the next item in a session. <a href="https://doi.org/10.1007/s11257-020-09277-1">Ludewig et al. (2021)</a> compared neural and non-neural methods and found that nearest-neighbor methods led on this dataset. In our one-view setup, symmetrized M2 reached <strong>35.42% HR@10</strong>, compared with <strong>29.28%</strong> for FMC.</p>
+<p><a href="https://doi.org/10.3390/e24111575">Maher et al. (2022)</a> found strong neighborhood and neural results. They evaluate multiple prefixes per session and exclude test items absent from training. We use the first view alone, predict the next distinct item, and count targets outside the fitted catalog as misses. That changes the evaluation population and makes the absolute scores hard to compare.</p>
+<p><a href="https://arxiv.org/abs/2010.11060">Ji et al. (2023)</a> motivate our cutoff for interactions and metadata. M3 adapts the transition component from <a href="https://doi.org/10.1145/1772690.1772773">Rendle et al. (2010)</a> and uses the in-batch sampling correction from <a href="https://doi.org/10.1145/3298689.3346996">Yi et al. (2019)</a>.</p>
+<p>We measure next-view ranking in one retailer’s log. To measure the effect of a rollout on adds, we would randomize at the first product view and compare 30-minute add-to-cart rates across assigned visitors.</p>
 </div>
 </div>
 </div>
