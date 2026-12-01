@@ -1,14 +1,30 @@
-# Cold-Start Product Recommendations for First-Time Shoppers
+# First Click Product Recommendations for New Visitors
 
 UC San Diego · CSE 158/258 · Assignment 2
 
-Can a shopper’s first product view help us recommend the next product they will browse? We compare three ranking policies on anonymized e-commerce logs and use a SQL funnel to describe what shoppers do during their first observed visit.
+We use the first product view in a visitor’s first observed session to predict the next distinct product they view. **Symmetrized M2 led the test comparison at 35.42% HR@10**, versus **33.48%** for directed M2.
 
-## Download the dataset
+[Notebook with code and results](workbook.ipynb) · [HTML export](workbook.html)
 
-Download the original [Retailrocket Recommender System Dataset](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset) from Kaggle. From the repository root, extract the four CSV files into the suggested local folder `data/retailrocket/`. Keep the raw files out of version control.
+1. [Predictive task](#1-predictive-task)
+2. [Exploratory analysis, data collection, and preprocessing](#2-exploratory-analysis-data-collection-and-preprocessing)
+3. [Modeling](#3-modeling)
+4. [Evaluation](#4-evaluation)
+5. [Discussion of related work](#5-discussion-of-related-work)
 
-If you already have the [Kaggle CLI](https://github.com/Kaggle/kaggle-cli) configured, run:
+## 1. Predictive task
+
+Given the first viewed item and its category when known, return ten other items from the fitted catalog. For the view sequence `A, A, B, C`, the input is `A` and the target is `B`. The first view and the target must both take place within the same evaluation window. A session with a first view and no valid target still counts toward coverage and the commerce funnel.
+
+## 2. Exploratory analysis, data collection, and preprocessing
+
+We use [Retailrocket](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset), an anonymized event log from one retailer. In the full log, 85.1% of sessions with a product view contain one distinct product. Among viewed products, 63.9% appear in fewer than five sessions. Short visits and sparse item histories motivate the first-view task and its fallbacks.
+
+We split sessions after more than 30 minutes of inactivity and collapse consecutive duplicate product views. For each fit, we use view sessions whose final event occurred more than 30 minutes before the cutoff. We exclude fit sessions with more than 50 distinct products and use the latest category record strictly before the cutoff.
+
+### Download the data
+
+Download the archive from the [Kaggle dataset page](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset) and extract it into `data/retailrocket/` from the repository root. With the [Kaggle CLI](https://github.com/Kaggle/kaggle-cli) configured, you can run:
 
 ```bash
 mkdir -p data/retailrocket
@@ -17,37 +33,65 @@ kaggle datasets download retailrocket/ecommerce-dataset -p data/retailrocket --u
 
 | File | Use |
 | --- | --- |
-| `events.csv` | Timestamped product views, add-to-cart events and transactions. We use visitor IDs and event order to reconstruct sessions. |
-| `item_properties_1.csv` and `item_properties_2.csv` | Timestamped product properties. We combine both files and use the latest category recorded before each model fit cutoff. |
-| `category_tree.csv` | Parent–child relationships for product categories. |
+| `events.csv` | Timestamped views, adds, and transactions for sessions, labels, and the SQL funnel |
+| `item_properties_part1.csv`, `item_properties_part2.csv` | Product categories as of each fit cutoff |
+| `category_tree.csv` | Parent categories for the low-support fallback ablation |
 
-## Prediction task
+### Run the notebook
 
-At the first product view in a visitor ID’s first observed session, return up to 10 ranked product IDs, excluding the product already viewed. The target is the first later view of a different product in the same session. For example, for the view sequence `A → A → B`, the input item is `A` and the target is `B`.
+From the repository root, run:
 
-We start a new session after more than 30 minutes of inactivity. “First-time” refers to the first session visible in the dataset.
+```bash
+python -m pip install numpy pandas scipy matplotlib torch ipykernel nbconvert
+python -m nbconvert --to notebook --execute --ExecutePreprocessor.timeout=1500 --inplace workbook.ipynb
+python -m nbconvert --to html workbook.ipynb
+```
 
-## Ranking policies
+The execute command refreshes the saved outputs. We verified the notebook on CPU with Python 3.12.14 and PyTorch 2.15.0+cpu. It uses CUDA when available. Set `RETAILROCKET_DATA` to use a different data directory. The SQL funnel uses Python’s built-in SQLite module.
 
-| Policy | Ranking rule |
+## 3. Modeling
+
+| Policy | How it ranks products |
 | --- | --- |
-| **B0 · Global popularity** | Rank items by the number of historical sessions in which they were viewed. |
-| **B1 · Category popularity** | Rank popular items in the category of the first viewed product. Fill remaining slots with globally popular items. |
-| **M1 · Item Jaccard** | Rank items by how often they were viewed in the same historical sessions as the first product, normalized by the union of their session sets. Fill remaining slots using B1. |
+| B0, B1, B2 | Global popularity, lifetime category popularity, and recent category popularity, based on counts of viewing sessions |
+| M1 | Item Jaccard similarity over sessions that viewed the products |
+| M2 | Distance-weighted transitions within each session. The matched symmetric variant pools forward and reverse counts with the same weights and fallback. |
+| M3 | Factorized Markov chain (FMC) with optional item-category embeddings |
+| M4 | Directed M2 first, then Jaccard, category popularity, and global popularity. The parent-category variant adds a fallback for queries with fewer than five fit sessions. |
 
-## Offline evaluation
+We use sparse matrices for Jaccard and transition counts. FMC learns embeddings and scores the catalog in batches. The FMC validation runs compare BPR and sampled softmax with matched negatives. A separate in-batch softmax run estimates the sampling correction from training destination frequencies.
 
-We split the logs chronologically. The final 14 complete UTC days form the test window, the preceding 14 complete days form the validation window, and earlier history is used for the initial fit. For the final test, we refit using sessions completed before the test cutoff and hold the rankings fixed throughout the test window.
+## 4. Evaluation
 
-All three policies use the same candidate catalog and labeled test sessions. **Hit Rate@10** is the share of first sessions with a distinct next view whose target appears in the top 10. Targets outside the fit catalog count as misses. The primary comparison is **M1 versus B1**, reported in percentage points with a paired 95% bootstrap confidence interval. We also report results by the first viewed product’s category and show what share of first sessions had a distinct next view.
+We tune on earlier UTC windows and refit before the September 4, 2015 test cutoff. The test window ends at the start of September 18. Validation selected a transition window of three retained views, a 14-day popularity lookback, and five epochs of in-batch softmax for FMC.
 
-## First-visit funnel and rollout decision
+HR@10 measures whether the observed target is in the top ten. MRR@10 gives more weight to hits near the top. We score **16,325** labeled cases out of **127,535** first sessions with an in-window view (**12.80%** coverage). The **729** targets outside the fitted catalog count as misses.
 
-The SQL funnel counts first sessions with a product view, an add-to-cart after that view, and a transaction after the add-to-cart. Single-item visits stay in the funnel denominator. We use the offline results to identify where item similarity is worth piloting. A randomized online test would measure its effect on the share of assigned visitors who add to cart within 30 minutes.
+| Policy | HR@10 | MRR@10 |
+| --- | ---: | ---: |
+| B0 Global popularity | 0.43% | 0.0008 |
+| B1 Category popularity | 18.39% | 0.0725 |
+| B2 Recent category popularity | 19.65% | 0.0781 |
+| M1 Item Jaccard | 31.82% | 0.1588 |
+| M2 Directed | 33.48% | 0.1761 |
+| **M2 Symmetrized** | **35.42%** | **0.1821** |
+| M3 FMC | 29.28% | 0.1361 |
+| M3 FMC without category | 27.75% | 0.1399 |
+| M4 Back-off | 33.98% | 0.1787 |
+| M4 Back-off + parent category | 33.98% | 0.1787 |
 
-## References
+- **Direction.** Symmetrized M2 led directed M2 by **1.94 percentage points** (paired 95% CI **[1.57, 2.33]**).
+- **Back-off.** M4 led B1 by **15.60 pp** (paired 95% CI **[14.92, 16.26]**). Relative to directed M2, the fallback added 175 hits and displaced 93, for a net gain of 82.
+- **Sparse queries.** For queries with zero to four fit sessions, recent popularity was down 0.11 pp versus lifetime category popularity. Parent-category fallback left HR@10 unchanged. Adding category embeddings to FMC raised its HR@10 by 7.27 pp in this group.
 
-- Retailrocket. [Retailrocket Recommender System Dataset](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset).
-- Ludewig et al. (2021). [Empirical Analysis of Session-Based Recommendation Algorithms](https://doi.org/10.1007/s11257-020-09277-1).
-- Maher et al. (2022). [Comprehensive Empirical Evaluation of Deep Learning Approaches for Session-Based Recommendation in E-Commerce](https://doi.org/10.3390/e24111575).
-- Ji et al. (2023). [A Critical Study on Data Leakage in Recommender System Offline Evaluation](https://arxiv.org/abs/2010.11060).
+The ordered SQL funnel shows **127,535** first sessions with a view, **2,059** with a later add to cart, and **477** with a transaction after that add. These counts describe historical behavior. The test window was used in an earlier project iteration, so the added comparisons are retrospective.
+
+## 5. Discussion of related work
+
+The strongest counting policy scored above the tested FMC in our one-view setup. That is consistent with the strong neighborhood results on Retail Rocket in Ludewig et al. Maher et al. also found competitive neighborhood methods, alongside strong neural results under a different evaluation protocol. We compare those patterns qualitatively because the tasks and evaluation populations differ.
+
+- [Ludewig et al. (2021), Empirical Analysis of Session-Based Recommendation Algorithms](https://doi.org/10.1007/s11257-020-09277-1)
+- [Maher et al. (2022), Comprehensive Empirical Evaluation of Deep Learning Approaches for Session-Based Recommendation in E-Commerce](https://doi.org/10.3390/e24111575)
+- [Ji et al. (2023), A Critical Study on Data Leakage in Recommender System Offline Evaluation](https://arxiv.org/abs/2010.11060)
+- [Rendle et al. (2010), Factorizing Personalized Markov Chains for Next-Basket Recommendation](https://doi.org/10.1145/1772690.1772773)
+- [Yi et al. (2019), Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations](https://doi.org/10.1145/3298689.3346996)
