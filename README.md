@@ -2,7 +2,7 @@
 
 UC San Diego · CSE 158/258 · Assignment 2
 
-We use the first product view in a visitor’s first observed session to predict the next distinct product they view. **Symmetrized M2 led the test comparison at 35.42% HR@10**, versus **33.48%** for directed M2.
+We use the first product view in a visitor’s first observed session to predict the next distinct product they view. In the retrospective evaluation window, symmetrized M2 achieved 35.42% HR@10, compared with 33.48% for directed M2.
 
 [Notebook with code and results](workbook.ipynb) · [HTML export](workbook.html)
 
@@ -63,7 +63,7 @@ We use sparse matrices for Jaccard and transition counts. FMC learns embeddings 
 
 ## 4. Evaluation
 
-We tune on earlier UTC windows and refit before the September 4, 2015 test cutoff. The test window ends at the start of September 18. Validation selected a transition window of three retained views, a 14-day popularity lookback, and five epochs of in-batch softmax for FMC.
+We selected settings on earlier UTC validation windows and refit on eligible history before September 4, 2015. The final evaluation window ran from September 4 to September 18, 2015 (UTC, end date exclusive). This window was inspected in an earlier project iteration, so we report its results as retrospective comparisons. Validation selected a transition window of three retained views, a 14-day popularity lookback, and five epochs of in-batch softmax for FMC.
 
 HR@10 measures whether the observed target is in the top ten. MRR@10 gives more weight to hits near the top. We score **16,325** labeled cases out of **127,535** first sessions with an in-window view (**12.80%** coverage). The **729** targets outside the fitted catalog count as misses.
 
@@ -84,7 +84,7 @@ HR@10 measures whether the observed target is in the top ten. MRR@10 gives more 
 - **Back-off.** M4 led B1 by **15.60 pp** (paired 95% CI **[14.92, 16.26]**). Relative to directed M2, the fallback added 175 hits and displaced 93, for a net gain of 82.
 - **Sparse queries.** For queries with zero to four fit sessions, recent popularity was down 0.11 pp versus lifetime category popularity. Parent-category fallback left HR@10 unchanged. Adding category embeddings to FMC raised its HR@10 by 7.27 pp in this group.
 
-The ordered SQL funnel shows **127,535** first sessions with a view, **2,059** with a later add to cart, and **477** with a transaction after that add. These counts describe historical behavior. The test window was used in an earlier project iteration, so the added comparisons are retrospective.
+The ordered SQL funnel shows **127,535** first sessions with a view, **2,059** with a later add to cart, and **477** with a transaction after that add. These counts describe historical behavior. 
 
 ## 5. Discussion of related work
 
