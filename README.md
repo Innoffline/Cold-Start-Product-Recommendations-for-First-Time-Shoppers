@@ -2,7 +2,7 @@
 
 UC San Diego · CSE 158/258 · Assignment 2
 
-We use the first product view in a visitor’s first observed session to predict the next distinct product they view. In the retrospective evaluation window, symmetrized M2 achieved 35.42% HR@10, compared with 33.48% for directed M2.
+Most visitors to this store appear in only one session (87.1%), so their first product view is often all we know about them. We use that first view in a visitor’s first observed session to predict the next distinct product they view. In the retrospective evaluation window, symmetrized M2 achieved 35.42% HR@10, compared with 33.48% for directed M2.
 
 [Notebook with code and results](workbook.ipynb) · [HTML export](workbook.html)
 
@@ -47,7 +47,7 @@ python -m nbconvert --to notebook --execute --ExecutePreprocessor.timeout=1500 -
 python -m nbconvert --to html workbook.ipynb
 ```
 
-The execute command refreshes the saved outputs. We verified the notebook on CPU with Python 3.12.14 and PyTorch 2.15.0+cpu. It uses CUDA when available. Set `RETAILROCKET_DATA` to use a different data directory. The SQL funnel uses Python’s built-in SQLite module.
+The execute command refreshes the saved outputs. The saved outputs come from a CUDA run (Python 3.10, PyTorch 2.13). The notebook also runs on CPU: count-based results are identical, while FMC (M3) scores can differ by a few tenths of a percentage point. Set `RETAILROCKET_DATA` to use a different data directory. The SQL funnel uses Python’s built-in SQLite module.
 
 ## 3. Modeling
 
@@ -75,14 +75,14 @@ HR@10 measures whether the observed target is in the top ten. MRR@10 gives more 
 | M1 Item Jaccard | 31.82% | 0.1588 |
 | M2 Directed | 33.48% | 0.1761 |
 | **M2 Symmetrized** | **35.42%** | **0.1821** |
-| M3 FMC | 29.28% | 0.1361 |
-| M3 FMC without category | 27.75% | 0.1399 |
+| M3 FMC | 29.40% | 0.1378 |
+| M3 FMC without category | 28.14% | 0.1389 |
 | M4 Back-off | 33.98% | 0.1787 |
 | M4 Back-off + parent category | 33.98% | 0.1787 |
 
 - **Direction.** Symmetrized M2 led directed M2 by **1.94 percentage points** (paired 95% CI **[1.57, 2.33]**).
 - **Back-off.** M4 led B1 by **15.60 pp** (paired 95% CI **[14.92, 16.26]**). Relative to directed M2, the fallback added 175 hits and displaced 93, for a net gain of 82.
-- **Sparse queries.** For queries with zero to four fit sessions, recent popularity was down 0.11 pp versus lifetime category popularity. Parent-category fallback left HR@10 unchanged. Adding category embeddings to FMC raised its HR@10 by 7.27 pp in this group.
+- **Sparse queries.** For queries with zero to four fit sessions, recent popularity was down 0.11 pp versus lifetime category popularity. Parent-category fallback left HR@10 unchanged. Adding category embeddings to FMC raised its HR@10 by 7.05 pp in this group.
 
 The ordered SQL funnel shows **127,535** first sessions with a view, **2,059** with a later add to cart, and **477** with a transaction after that add. These counts describe historical behavior. 
 
